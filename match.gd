@@ -3,6 +3,7 @@ extends Control
 const SpritePitcher = preload("res://pitcher.gd")
 const SpriteBatter = preload("res://batter.gd")
 const Shortstop = preload("res://shortstop.gd")
+const FirstBaseman = preload("res://first_baseman.gd")
 const PitchBall = preload("res://ball.gd")
 
 # 本塁を原点とした平面上の寸法。塁間は水平・垂直方向の成分で指定する。
@@ -25,10 +26,14 @@ const CHALK := Color("#fff9e6")
 
 var field_transform: Transform2D
 var _run_progress := 0.0
+var _runner_frame := -1
+var _catch_frame := -1
 
 @onready var pitcher: SpritePitcher = $Pitcher
 @onready var batter: SpriteBatter = $Batter
 @onready var shortstop: Shortstop = $Shortstop
+@onready var first_baseman: FirstBaseman = $FirstBaseman
+@onready var result: Label = $Result
 @onready var ball: PitchBall = $Ball
 @onready var pitch_button: Button = $PitchButton
 
@@ -38,13 +43,19 @@ func _ready() -> void:
 	ball.advanced.connect(batter.follow_pitch)
 	ball.contact_reached.connect(batter.impact)
 	ball.grounder_advanced.connect(shortstop.approach)
+	ball.grounder_advanced.connect(first_baseman.cover_base)
 	ball.grounder_stopped.connect(_on_grounder_stopped)
+	shortstop.throw_released.connect(ball.throw_to_first)
+	ball.throw_advanced.connect(first_baseman.follow_throw)
+	ball.throw_arrived.connect(_on_throw_arrived)
 	resized.connect(_update_layout)
 	_update_layout()
 
 
 func _on_pitch_button_pressed() -> void:
 	pitch_button.disabled = true
+	_runner_frame = -1
+	_catch_frame = -1
 	pitcher.play()
 	await batter.animation_finished
 	batter.start_running()
@@ -56,11 +67,17 @@ func _on_pitch_button_pressed() -> void:
 	batter.pause()
 	if pitcher.is_playing():
 		await pitcher.animation_finished
-	if ball.is_processing():
-		await ball.grounder_stopped
+	if not first_baseman.has_ball:
+		await ball.throw_arrived
+	if first_baseman.is_playing():
+		await first_baseman.animation_finished
 	if shortstop.is_playing():
 		await shortstop.animation_finished
-	await get_tree().create_timer(1.0).timeout
+	result.text = "アウト" if _catch_frame < _runner_frame else "セーフ"
+	result.show()
+	await get_tree().create_timer(2.0).timeout
+	result.hide()
+	first_baseman.reset_stance()
 	shortstop.reset_stance()
 	batter.reset_stance()
 	batter.scale = Vector2.ONE * (batter_height / SpriteBatter.STANDING_HEIGHT)
@@ -70,7 +87,15 @@ func _on_pitch_button_pressed() -> void:
 
 
 func _on_grounder_stopped() -> void:
+	first_baseman.finish_cover()
 	shortstop.catch_ball()
+	ball.hide()
+
+
+func _on_throw_arrived() -> void:
+	# 捕球姿勢の靴底は常に一塁上。走者と同じ描画フレームならセーフ。
+	_catch_frame = Engine.get_process_frames()
+	first_baseman.catch_ball()
 	ball.hide()
 
 
@@ -79,6 +104,8 @@ func _on_back_button_pressed() -> void:
 
 
 func _set_run_progress(progress: float) -> void:
+	if progress >= 1.0 and _run_progress < 1.0:
+		_runner_frame = Engine.get_process_frames()
 	_run_progress = progress
 	var start := field_transform * batter_feet
 	var first := field_transform * (Vector2(1, -1) * BASE_OFFSET)
@@ -111,6 +138,12 @@ func _update_layout() -> void:
 	var contact := field_transform * batter_feet + hand_offset
 	ball.set_path_points(hand, contact, field_transform)
 	shortstop.set_layout(field_transform, ball.grounder_target)
+	first_baseman.set_layout(field_transform, Vector2(1, -1) * BASE_OFFSET)
+	var foot := first_baseman.cover_position
+	var glove := foot + (first_baseman.glove_point - FirstBaseman.FOOT) * first_baseman.scale
+	var feet := shortstop.catch_position
+	var release := feet + (shortstop.release_point + shortstop.offset) * shortstop.scale
+	ball.set_throw_path(release, glove, feet.y, foot.y)
 	queue_redraw()
 
 

@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://ball.gd" id="3_ball"]
 [ext_resource type="Script" path="res://batter.gd" id="4_batter"]
 [ext_resource type="Script" path="res://shortstop.gd" id="5_shortstop"]
+[ext_resource type="Script" path="res://first_baseman.gd" id="6_first"]
 
 [node name="Match" type="Control"]
 layout_mode = 3
@@ -19,6 +20,10 @@ script = ExtResource("1_match")
 texture_filter = 1
 script = ExtResource("2_pitcher")
 
+[node name="FirstBaseman" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+script = ExtResource("6_first")
+
 [node name="Batter" type="AnimatedSprite2D" parent="."]
 texture_filter = 1
 script = ExtResource("4_batter")
@@ -30,6 +35,19 @@ script = ExtResource("5_shortstop")
 [node name="Ball" type="Node2D" parent="."]
 visible = false
 script = ExtResource("3_ball")
+
+[node name="Result" type="Label" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 48.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0.04, 0.16, 0.2, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
 
 [node name="PitchButton" type="Button" parent="."]
 layout_mode = 0
