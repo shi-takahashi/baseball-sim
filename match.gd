@@ -28,8 +28,7 @@ var field_transform: Transform2D
 func _ready() -> void:
 	pitcher.released.connect(ball.launch)
 	ball.advanced.connect(batter.follow_pitch)
-	ball.arrived.connect(batter.impact)
-	batter.frame_changed.connect(_on_batter_frame_changed)
+	ball.contact_reached.connect(batter.impact)
 	resized.connect(_update_layout)
 	_update_layout()
 
@@ -40,14 +39,14 @@ func _on_pitch_button_pressed() -> void:
 	await batter.animation_finished
 	if pitcher.is_playing():
 		await pitcher.animation_finished
+	if ball.is_processing():
+		await ball.grounder_stopped
+	# 到達地点での停止を目視できるようにする。
+	await get_tree().create_timer(0.3).timeout
+	ball.hide()
 	batter.stop()
 	pitcher.stop()
 	pitch_button.disabled = false
-
-
-func _on_batter_frame_changed() -> void:
-	if batter.frame > SpriteBatter.IMPACT_FRAME:
-		ball.hide()
 
 
 func _on_back_button_pressed() -> void:
@@ -65,7 +64,7 @@ func _update_layout() -> void:
 	batter.scale = Vector2.ONE * (batter_height / SpriteBatter.STANDING_HEIGHT)
 	var hand := pitcher.transform * (pitcher.release_point + pitcher.offset)
 	var contact := batter.transform * (batter.contact_point + batter.offset)
-	ball.set_path_points(hand, contact)
+	ball.set_path_points(hand, contact, field_transform)
 	queue_redraw()
 
 
