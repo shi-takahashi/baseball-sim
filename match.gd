@@ -1,5 +1,8 @@
 extends Control
 
+const SpritePitcher = preload("res://pitcher.gd")
+const PitchBall = preload("res://ball.gd")
+
 # 本塁を原点とした平面上の寸法。塁間は水平・垂直方向の成分で指定する。
 const BASE_OFFSET := 128.0
 const MOUND_DISTANCE := 122.0
@@ -12,11 +15,13 @@ const CHALK := Color("#fff9e6")
 
 var field_transform: Transform2D
 
-@onready var pitcher: AnimatedSprite2D = $Pitcher
+@onready var pitcher: SpritePitcher = $Pitcher
+@onready var ball: PitchBall = $Ball
 @onready var pitch_button: Button = $PitchButton
 
 
 func _ready() -> void:
+	pitcher.released.connect(ball.launch)
 	resized.connect(_update_layout)
 	_update_layout()
 
@@ -25,6 +30,9 @@ func _on_pitch_button_pressed() -> void:
 	pitch_button.disabled = true
 	pitcher.play()
 	await pitcher.animation_finished
+	if ball.visible:
+		await ball.arrived
+	pitcher.stop()
 	pitch_button.disabled = false
 
 
@@ -39,6 +47,8 @@ func _update_layout() -> void:
 	var home := size * 0.5 + Vector2.DOWN * (CENTER_DISTANCE * 0.5 - 30.0) * DEPTH_SCALE * zoom
 	field_transform = Transform2D(0.0, Vector2(zoom, zoom * DEPTH_SCALE), 0.0, home)
 	pitcher.position = field_transform * (Vector2.UP * MOUND_DISTANCE)
+	var hand := pitcher.transform * (pitcher.release_point + pitcher.offset)
+	ball.set_path_points(hand, home)
 	queue_redraw()
 
 

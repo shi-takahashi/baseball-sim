@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://match.gd" id="1_match"]
 [ext_resource type="Script" path="res://pitcher.gd" id="2_pitcher"]
+[ext_resource type="Script" path="res://ball.gd" id="3_ball"]
 
 [node name="Match" type="Control"]
 layout_mode = 3
@@ -15,6 +16,10 @@ script = ExtResource("1_match")
 [node name="Pitcher" type="AnimatedSprite2D" parent="."]
 texture_filter = 1
 script = ExtResource("2_pitcher")
+
+[node name="Ball" type="Node2D" parent="."]
+visible = false
+script = ExtResource("3_ball")
 
 [node name="PitchButton" type="Button" parent="."]
 layout_mode = 0
