@@ -1,6 +1,7 @@
 extends Control
 
 const SpritePitcher = preload("res://pitcher.gd")
+const SpriteBatter = preload("res://batter.gd")
 const PitchBall = preload("res://ball.gd")
 
 # 本塁を原点とした平面上の寸法。塁間は水平・垂直方向の成分で指定する。
@@ -12,16 +13,23 @@ const DEPTH_SCALE := 0.74
 const DIRT := Color("#c58758")
 const CHALK := Color("#fff9e6")
 
+@export_range(1.0, 64.0, 0.5, "or_greater") var batter_height := 28.0
+## 本塁を原点とした球場座標での両足の中点。
+@export var batter_feet := Vector2(-18, -2)
 
 var field_transform: Transform2D
 
 @onready var pitcher: SpritePitcher = $Pitcher
+@onready var batter: SpriteBatter = $Batter
 @onready var ball: PitchBall = $Ball
 @onready var pitch_button: Button = $PitchButton
 
 
 func _ready() -> void:
 	pitcher.released.connect(ball.launch)
+	ball.advanced.connect(batter.follow_pitch)
+	ball.arrived.connect(batter.impact)
+	batter.frame_changed.connect(_on_batter_frame_changed)
 	resized.connect(_update_layout)
 	_update_layout()
 
@@ -29,11 +37,17 @@ func _ready() -> void:
 func _on_pitch_button_pressed() -> void:
 	pitch_button.disabled = true
 	pitcher.play()
-	await pitcher.animation_finished
-	if ball.visible:
-		await ball.arrived
+	await batter.animation_finished
+	if pitcher.is_playing():
+		await pitcher.animation_finished
+	batter.stop()
 	pitcher.stop()
 	pitch_button.disabled = false
+
+
+func _on_batter_frame_changed() -> void:
+	if batter.frame > SpriteBatter.IMPACT_FRAME:
+		ball.hide()
 
 
 func _on_back_button_pressed() -> void:
@@ -47,8 +61,11 @@ func _update_layout() -> void:
 	var home := size * 0.5 + Vector2.DOWN * (CENTER_DISTANCE * 0.5 - 30.0) * DEPTH_SCALE * zoom
 	field_transform = Transform2D(0.0, Vector2(zoom, zoom * DEPTH_SCALE), 0.0, home)
 	pitcher.position = field_transform * (Vector2.UP * MOUND_DISTANCE)
+	batter.position = field_transform * batter_feet
+	batter.scale = Vector2.ONE * (batter_height / SpriteBatter.STANDING_HEIGHT)
 	var hand := pitcher.transform * (pitcher.release_point + pitcher.offset)
-	ball.set_path_points(hand, home)
+	var contact := batter.transform * (batter.contact_point + batter.offset)
+	ball.set_path_points(hand, contact)
 	queue_redraw()
 
 

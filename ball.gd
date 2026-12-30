@@ -1,5 +1,6 @@
 extends Node2D
 
+signal advanced(progress: float)
 signal arrived
 
 @export_range(1.0, 12.0, 0.5, "or_greater") var diameter := 3.0
@@ -27,6 +28,7 @@ func launch() -> void:
 	_elapsed = 0.0
 	position = _start
 	show()
+	advanced.emit(0.0)
 	set_process(true)
 
 
@@ -36,5 +38,6 @@ func _process(delta: float) -> void:
 	position = _start.lerp(_home, progress)
 	if progress >= 1.0:
 		set_process(false)
-		hide()
 		arrived.emit()
+	else:
+		advanced.emit(progress)
