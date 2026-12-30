@@ -17,7 +17,13 @@ const CHALK := Color("#fff9e6")
 ## 本塁を原点とした球場座標での両足の中点。
 @export var batter_feet := Vector2(-18, -2)
 
+## 打撃終了から一塁到達までの秒数。
+@export_range(0.1, 10.0, 0.1, "or_greater") var run_seconds := 3.0
+## 一塁側ファウルラインの中心からファウルゾーン側への距離（表示px）。
+@export_range(0.0, 10.0, 0.5) var foul_offset_px := 3.0
+
 var field_transform: Transform2D
+var _run_progress := 0.0
 
 @onready var pitcher: SpritePitcher = $Pitcher
 @onready var batter: SpriteBatter = $Batter
@@ -37,20 +43,45 @@ func _on_pitch_button_pressed() -> void:
 	pitch_button.disabled = true
 	pitcher.play()
 	await batter.animation_finished
+	batter.start_running()
+	batter.scale = Vector2.ONE * (batter_height / SpriteBatter.RUN_HEIGHT)
+	_set_run_progress(0.0)
+	var run := create_tween()
+	run.tween_method(_set_run_progress, 0.0, 1.0, run_seconds)
+	await run.finished
+	batter.pause()
 	if pitcher.is_playing():
 		await pitcher.animation_finished
 	if ball.is_processing():
 		await ball.grounder_stopped
-	# 到達地点での停止を目視できるようにする。
-	await get_tree().create_timer(0.3).timeout
+	await get_tree().create_timer(1.0).timeout
 	ball.hide()
-	batter.stop()
+	batter.reset_stance()
+	batter.scale = Vector2.ONE * (batter_height / SpriteBatter.STANDING_HEIGHT)
+	_set_run_progress(0.0)
 	pitcher.stop()
 	pitch_button.disabled = false
 
 
 func _on_back_button_pressed() -> void:
 	get_tree().change_scene_to_file("res://title.tscn")
+
+
+func _set_run_progress(progress: float) -> void:
+	_run_progress = progress
+	var start := field_transform * batter_feet
+	var first := field_transform * (Vector2(1, -1) * BASE_OFFSET)
+	# 俯瞰表示の縦方向の縮小を反映した後で、ラインに垂直な距離を測る。
+	var direction := field_transform.origin.direction_to(first)
+	var outward := Vector2(-direction.y, direction.x)
+	var start_offset := (start - field_transform.origin).dot(outward)
+	var projected_start := start - outward * start_offset
+
+	# 合流時に横方向の速度をゼロにし、一塁直前でベース中央へ戻す。
+	var approach := minf(progress / 0.25, 1.0)
+	var offset_px := lerpf(start_offset, foul_offset_px, approach * (2.0 - approach))
+	offset_px *= 1.0 - smoothstep(0.85, 1.0, progress)
+	batter.position = projected_start.lerp(first, progress) + outward * offset_px
 
 
 func _update_layout() -> void:
@@ -60,10 +91,13 @@ func _update_layout() -> void:
 	var home := size * 0.5 + Vector2.DOWN * (CENTER_DISTANCE * 0.5 - 30.0) * DEPTH_SCALE * zoom
 	field_transform = Transform2D(0.0, Vector2(zoom, zoom * DEPTH_SCALE), 0.0, home)
 	pitcher.position = field_transform * (Vector2.UP * MOUND_DISTANCE)
-	batter.position = field_transform * batter_feet
-	batter.scale = Vector2.ONE * (batter_height / SpriteBatter.STANDING_HEIGHT)
+	_set_run_progress(_run_progress)
 	var hand := pitcher.transform * (pitcher.release_point + pitcher.offset)
-	var contact := batter.transform * (batter.contact_point + batter.offset)
+	var stance_scale := batter_height / SpriteBatter.STANDING_HEIGHT
+	if batter.animation == &"default":
+		batter.scale = Vector2.ONE * stance_scale
+	var hand_offset := (batter.contact_point - SpriteBatter.FEET) * stance_scale
+	var contact := field_transform * batter_feet + hand_offset
 	ball.set_path_points(hand, contact, field_transform)
 	queue_redraw()
 
