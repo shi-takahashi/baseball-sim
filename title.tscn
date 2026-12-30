@@ -23,7 +23,7 @@ grow_vertical = 2
 theme_override_font_sizes/font_size = 36
 text = "野球シミュレーションゲーム"
 
-[node name="QuitButton" type="Button" parent="."]
+[node name="MatchButton" type="Button" parent="."]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -37,6 +37,23 @@ offset_bottom = 104.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_font_sizes/font_size = 20
+text = "試合画面テスト"
+
+[node name="QuitButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -80.0
+offset_top = 120.0
+offset_right = 80.0
+offset_bottom = 168.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 20
 text = "終了"
 
+[connection signal="pressed" from="MatchButton" to="." method="_on_match_button_pressed"]
 [connection signal="pressed" from="QuitButton" to="." method="_on_quit_button_pressed"]
