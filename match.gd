@@ -2,6 +2,7 @@ extends Control
 
 const SpritePitcher = preload("res://pitcher.gd")
 const SpriteBatter = preload("res://batter.gd")
+const Shortstop = preload("res://shortstop.gd")
 const PitchBall = preload("res://ball.gd")
 
 # 本塁を原点とした平面上の寸法。塁間は水平・垂直方向の成分で指定する。
@@ -27,6 +28,7 @@ var _run_progress := 0.0
 
 @onready var pitcher: SpritePitcher = $Pitcher
 @onready var batter: SpriteBatter = $Batter
+@onready var shortstop: Shortstop = $Shortstop
 @onready var ball: PitchBall = $Ball
 @onready var pitch_button: Button = $PitchButton
 
@@ -35,6 +37,8 @@ func _ready() -> void:
 	pitcher.released.connect(ball.launch)
 	ball.advanced.connect(batter.follow_pitch)
 	ball.contact_reached.connect(batter.impact)
+	ball.grounder_advanced.connect(shortstop.approach)
+	ball.grounder_stopped.connect(_on_grounder_stopped)
 	resized.connect(_update_layout)
 	_update_layout()
 
@@ -54,13 +58,20 @@ func _on_pitch_button_pressed() -> void:
 		await pitcher.animation_finished
 	if ball.is_processing():
 		await ball.grounder_stopped
+	if shortstop.is_playing():
+		await shortstop.animation_finished
 	await get_tree().create_timer(1.0).timeout
-	ball.hide()
+	shortstop.reset_stance()
 	batter.reset_stance()
 	batter.scale = Vector2.ONE * (batter_height / SpriteBatter.STANDING_HEIGHT)
 	_set_run_progress(0.0)
 	pitcher.stop()
 	pitch_button.disabled = false
+
+
+func _on_grounder_stopped() -> void:
+	shortstop.catch_ball()
+	ball.hide()
 
 
 func _on_back_button_pressed() -> void:
@@ -99,6 +110,7 @@ func _update_layout() -> void:
 	var hand_offset := (batter.contact_point - SpriteBatter.FEET) * stance_scale
 	var contact := field_transform * batter_feet + hand_offset
 	ball.set_path_points(hand, contact, field_transform)
+	shortstop.set_layout(field_transform, ball.grounder_target)
 	queue_redraw()
 
 

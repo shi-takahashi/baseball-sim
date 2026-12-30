@@ -2,13 +2,14 @@ extends Node2D
 
 signal advanced(progress: float)
 signal contact_reached
+signal grounder_advanced(elapsed: float, duration: float)
 signal grounder_stopped
 
 @export_range(1.0, 12.0, 0.5, "or_greater") var diameter := 3.0
 @export_range(1, 2000, 1, "or_greater") var travel_ms := 450
 
 ## 本塁を原点とする球場座標。左が三塁側、上がセンター方向。
-@export var grounder_target := Vector2(-95, -225)
+@export var grounder_target := Vector2(-50, -184)
 ## 打球の初速（球場座標の距離 / 秒）。到達時に速度がゼロになる。
 @export_range(1.0, 1000.0, 1.0, "or_greater") var grounder_speed := 240.0
 
@@ -76,6 +77,7 @@ func _process(delta: float) -> void:
 		queue_redraw()
 		_rolling = true
 		contact_reached.emit()
+		grounder_advanced.emit(0.0, _ground_duration)
 	else:
 		advanced.emit(progress)
 
@@ -90,6 +92,8 @@ func _move_grounder(delta: float) -> void:
 	if t >= 1.0:
 		set_process(false)
 		grounder_stopped.emit()
+	else:
+		grounder_advanced.emit(_elapsed, _ground_duration)
 
 
 func _bounce_height_at(t: float) -> float:
