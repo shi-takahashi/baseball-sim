@@ -10,17 +10,41 @@ const DIRT := Color("#c58758")
 const CHALK := Color("#fff9e6")
 
 
+var field_transform: Transform2D
+
+@onready var pitcher: AnimatedSprite2D = $Pitcher
+@onready var pitch_button: Button = $PitchButton
+
+
+func _ready() -> void:
+	resized.connect(_update_layout)
+	_update_layout()
+
+
+func _on_pitch_button_pressed() -> void:
+	pitch_button.disabled = true
+	pitcher.play()
+	await pitcher.animation_finished
+	pitch_button.disabled = false
+
+
 func _on_back_button_pressed() -> void:
 	get_tree().change_scene_to_file("res://title.tscn")
 
 
-func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color("#102f37"))
+func _update_layout() -> void:
 	var width := 2.0 * (POLE_OFFSET + 64.0)
 	var height := (CENTER_DISTANCE + 100.0) * DEPTH_SCALE
 	var zoom := minf(size.x / width, size.y / height)
 	var home := size * 0.5 + Vector2.DOWN * (CENTER_DISTANCE * 0.5 - 30.0) * DEPTH_SCALE * zoom
-	draw_set_transform(home, 0.0, Vector2(zoom, zoom * DEPTH_SCALE))
+	field_transform = Transform2D(0.0, Vector2(zoom, zoom * DEPTH_SCALE), 0.0, home)
+	pitcher.position = field_transform * (Vector2.UP * MOUND_DISTANCE)
+	queue_redraw()
+
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color("#102f37"))
+	draw_set_transform_matrix(field_transform)
 	_draw_outfield()
 	_draw_infield()
 
