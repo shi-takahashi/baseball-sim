@@ -48,26 +48,20 @@ func set_layout(field: Transform2D, first: Vector2) -> void:
 	position = _start.lerp(cover_position, _progress)
 
 
-func cover_base(elapsed: float, duration: float) -> void:
-	if _progress >= 1.0:
-		return
-	if animation != &"cover":
-		offset = STANCE_FEET - FOOT - MOVE_FEET
-		play(&"cover")
-	# ゴロがショートに届く少し前にベースへ入る。
-	var travel := duration * 0.9
-	_progress = minf(elapsed / travel, 1.0) if travel > 0.0 else 1.0
-	position = _start.lerp(cover_position, _progress)
-	if _progress >= 1.0:
-		finish_cover()
-
-
-func finish_cover() -> void:
-	_progress = 1.0
-	position = cover_position
+func cover_base(seconds: float) -> void:
+	offset = STANCE_FEET - FOOT - MOVE_FEET
+	play(&"cover")
+	var run := create_tween()
+	run.tween_method(_move_to_base, 0.0, 1.0, seconds)
+	await run.finished
 	stop()
 	animation = &"default"
 	offset = -FOOT
+
+
+func _move_to_base(progress: float) -> void:
+	_progress = progress
+	position = _start.lerp(cover_position, progress)
 
 
 func follow_throw(progress: float) -> void:

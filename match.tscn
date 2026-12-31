@@ -24,6 +24,16 @@ script = ExtResource("2_pitcher")
 texture_filter = 1
 script = ExtResource("6_first")
 
+[node name="FirstFielder" type="AnimatedSprite2D" parent="."]
+visible = false
+texture_filter = 1
+script = ExtResource("5_infielder")
+
+[node name="PitcherCover" type="AnimatedSprite2D" parent="."]
+visible = false
+texture_filter = 1
+script = ExtResource("6_first")
+
 [node name="Batter" type="AnimatedSprite2D" parent="."]
 texture_filter = 1
 script = ExtResource("4_batter")

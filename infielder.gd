@@ -28,6 +28,8 @@ var catch_position: Vector2
 var _travel: float
 var _progress := 0.0
 var plan: Grounder
+var _carry_target: Vector2
+var _carry_progress := 0.0
 
 
 func _ready() -> void:
@@ -40,6 +42,12 @@ func _ready() -> void:
 		var texture: Texture2D = load("res://assets/sprites/fielder/field_%02d.png" % (i + 1))
 		var duration := maxi(1, catch_frame_ms[i - 5]) if i >= 5 else 1
 		sprite_frames.add_frame(&"default", texture, duration)
+	sprite_frames.add_animation(&"carry")
+	sprite_frames.set_animation_loop(&"carry", true)
+	sprite_frames.set_animation_speed(&"carry", 1000.0)
+	for i in range(3):
+		var texture := sprite_frames.get_frame_texture(&"default", i + 1)
+		sprite_frames.add_frame(&"carry", texture, maxi(1, move_frame_ms[i]))
 	sprite_frames.add_animation(&"throw")
 	sprite_frames.set_animation_loop(&"throw", false)
 	sprite_frames.set_animation_speed(&"throw", 1000.0)
@@ -83,6 +91,7 @@ func reset_stance() -> void:
 	animation = &"default"
 	has_ball = false
 	plan = null
+	_carry_progress = 0.0
 	_face_left(starting_position.x > 0.0)
 	_progress = 0.0
 	position = _start
@@ -113,7 +122,8 @@ func catch_ball() -> void:
 	set_frame_and_progress(5, 0.0)
 	play()
 
-	await animation_finished
+
+func throw_ball() -> void:
 	_face_left(false)
 	play(&"throw")
 
@@ -122,3 +132,25 @@ func _on_frame_changed() -> void:
 	if animation == &"throw" and frame == 3 and has_ball:
 		has_ball = false
 		throw_released.emit()
+
+
+func set_carry_target(target: Vector2) -> void:
+	_carry_target = target
+	if _carry_progress > 0.0:
+		_move_with_ball(_carry_progress)
+
+
+func _move_with_ball(progress: float) -> void:
+	_carry_progress = progress
+	position = catch_position.lerp(_carry_target, progress)
+
+
+func carry_to_base(seconds: float) -> void:
+	_face_left(_carry_target.x < position.x)
+	play(&"carry")
+	var run := create_tween()
+	run.tween_method(_move_with_ball, 0.0, 1.0, seconds)
+	await run.finished
+	stop()
+	animation = &"default"
+	frame = 7
