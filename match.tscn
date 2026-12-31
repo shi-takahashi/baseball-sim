@@ -35,7 +35,12 @@ script = ExtResource("5_infielder")
 [node name="ThirdBaseman" type="AnimatedSprite2D" parent="."]
 texture_filter = 1
 script = ExtResource("5_infielder")
-starting_position = Vector2(-143, -159)
+starting_position = Vector2(-122, -167)
+
+[node name="SecondBaseman" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+script = ExtResource("5_infielder")
+starting_position = Vector2(64, -230)
 
 [node name="Ball" type="Node2D" parent="."]
 visible = false

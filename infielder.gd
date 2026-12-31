@@ -7,7 +7,7 @@ const FEET := Vector2(195, 401)
 const STANDING_HEIGHT := 370.0
 
 ## 本塁を原点とする球場座標。
-@export var starting_position := Vector2(-86, -214)
+@export var starting_position := Vector2(-64, -230)
 ## 球場座標での毎秒の移動距離。捕球に間に合わなくても加速しない。
 @export_range(1.0, 300.0, 1.0, "or_greater") var move_speed := 42.0
 ## 6コマ目のグラブ中心（元画像のピクセル座標）。
@@ -32,7 +32,6 @@ var plan: Grounder
 
 func _ready() -> void:
 	centered = false
-	offset = -FEET
 	scale = Vector2.ONE * (28.0 / STANDING_HEIGHT)
 	sprite_frames = SpriteFrames.new()
 	sprite_frames.set_animation_loop(&"default", false)
@@ -59,11 +58,32 @@ func set_layout(field: Transform2D) -> void:
 	position = _start.lerp(catch_position, _progress)
 
 
+# 左向きでも足元を原点に保つ。送球素材は一塁方向（右向き）で使用する。
+func _face_left(left: bool) -> void:
+	flip_h = left
+	offset = -FEET
+	if left:
+		var width := sprite_frames.get_frame_texture(&"default", 0).get_width()
+		offset.x = FEET.x - width
+
+
+func _moves_left() -> bool:
+	return plan != null and plan.fielder_target.x < starting_position.x
+
+
+func glove_offset() -> Vector2:
+	var point := (glove_point - FEET) * scale
+	if _moves_left():
+		point.x = -point.x
+	return point
+
+
 func reset_stance() -> void:
 	stop()
 	animation = &"default"
 	has_ball = false
 	plan = null
+	_face_left(starting_position.x > 0.0)
 	_progress = 0.0
 	position = _start
 
@@ -71,6 +91,8 @@ func reset_stance() -> void:
 func approach(elapsed: float, duration: float) -> void:
 	if plan == null:
 		return
+	if elapsed == 0.0:
+		_face_left(_moves_left())
 	var prepare_at := duration - prepare_ms / 1000.0
 	_progress = minf(elapsed / _travel, 1.0) if _travel > 0.0 else 1.0
 	position = _start.lerp(catch_position, _progress)
@@ -92,6 +114,7 @@ func catch_ball() -> void:
 	play()
 
 	await animation_finished
+	_face_left(false)
 	play(&"throw")
 
 

@@ -16,15 +16,20 @@ const DEPTH_SCALE := 0.74
 const DIRT := Color("#c58758")
 const CHALK := Color("#fff9e6")
 
-# センターから三塁側への角度（度）と初速（球場座標 / 秒）。
+# センターからの角度（度、三塁側が正、一塁側が負）と初速（球場座標 / 秒）。
 const TEST_SHOTS := {
-	"ショート正面のゴロ": Vector2(22, 240),
-	"サード正面のゴロ": Vector2(41, 240),
-	"三遊間（遊撃寄り）": Vector2(28, 220),
-	"三遊間（三塁寄り）": Vector2(34, 220),
-	"三遊間を抜ける強打": Vector2(31, 350),
-	"移動して捕球": Vector2(13, 220),
-	"抜けるゴロ": Vector2(9, 310),
+	"ショート正面のゴロ": Vector2(16, 240),
+	"サード正面のゴロ": Vector2(36, 240),
+	"三遊間（遊撃寄り）": Vector2(22, 220),
+	"三遊間（三塁寄り）": Vector2(28, 220),
+	"三遊間を抜ける強打": Vector2(25, 350),
+	"移動して捕球": Vector2(10, 220),
+	"抜けるゴロ": Vector2(5, 310),
+	"セカンド正面のゴロ": Vector2(-16, 240),
+	"二遊間（遊撃寄り）": Vector2(7, 220),
+	"二遊間（二塁寄り）": Vector2(-7, 220),
+	"二遊間を抜ける強打": Vector2(-4, 330),
+	"一・二塁間のゴロ": Vector2(-25, 200),
 }
 
 @export_range(1.0, 64.0, 0.5, "or_greater") var batter_height := 28.0
@@ -44,7 +49,7 @@ var _catcher: Infielder
 
 @onready var pitcher: SpritePitcher = $Pitcher
 @onready var batter: SpriteBatter = $Batter
-@onready var infielders: Array[Infielder] = [$Shortstop, $ThirdBaseman]
+@onready var infielders: Array[Infielder] = [$Shortstop, $ThirdBaseman, $SecondBaseman]
 @onready var first_baseman: FirstBaseman = $FirstBaseman
 @onready var result: Label = $Result
 @onready var ball: PitchBall = $Ball
@@ -197,12 +202,12 @@ func _update_layout() -> void:
 	first_baseman.set_layout(field_transform, Vector2(1, -1) * BASE_OFFSET)
 	# 捕球できない場合も同じ素材のグラブ基準で軌道を描画する。
 	var reference := _catcher if _catcher != null else infielders[0]
-	var glove_offset := (reference.glove_point - Infielder.FEET) * reference.scale
+	var glove_offset := reference.glove_offset()
 	if _catcher != null:
 		var foot := first_baseman.cover_position
 		var glove := foot + (first_baseman.glove_point - FirstBaseman.FOOT) * first_baseman.scale
 		var feet := _catcher.catch_position
-		var release := feet + (_catcher.release_point + _catcher.offset) * _catcher.scale
+		var release := feet + (_catcher.release_point - Infielder.FEET) * _catcher.scale
 		ball.set_throw_path(release, glove, feet.y, foot.y)
 	ball.set_path_points(hand, contact, field_transform, glove_offset)
 	queue_redraw()
