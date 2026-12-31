@@ -2,7 +2,7 @@ extends Control
 
 const SpritePitcher = preload("res://pitcher.gd")
 const SpriteBatter = preload("res://batter.gd")
-const Shortstop = preload("res://shortstop.gd")
+const Infielder = preload("res://infielder.gd")
 const FirstBaseman = preload("res://first_baseman.gd")
 const Grounder = preload("res://grounder.gd")
 const PitchBall = preload("res://ball.gd")
@@ -17,7 +17,15 @@ const DIRT := Color("#c58758")
 const CHALK := Color("#fff9e6")
 
 # センターから三塁側への角度（度）と初速（球場座標 / 秒）。
-const TEST_SHOTS := [Vector2(22, 240), Vector2(13, 220), Vector2(9, 310)]
+const TEST_SHOTS := {
+	"ショート正面のゴロ": Vector2(22, 240),
+	"サード正面のゴロ": Vector2(41, 240),
+	"三遊間（遊撃寄り）": Vector2(28, 220),
+	"三遊間（三塁寄り）": Vector2(34, 220),
+	"三遊間を抜ける強打": Vector2(31, 350),
+	"移動して捕球": Vector2(13, 220),
+	"抜けるゴロ": Vector2(9, 310),
+}
 
 @export_range(1.0, 64.0, 0.5, "or_greater") var batter_height := 28.0
 ## 本塁を原点とした球場座標での両足の中点。
@@ -32,10 +40,11 @@ var field_transform: Transform2D
 var _run_progress := 0.0
 var _runner_frame := -1
 var _catch_frame := -1
+var _catcher: Infielder
 
 @onready var pitcher: SpritePitcher = $Pitcher
 @onready var batter: SpriteBatter = $Batter
-@onready var shortstop: Shortstop = $Shortstop
+@onready var infielders: Array[Infielder] = [$Shortstop, $ThirdBaseman]
 @onready var first_baseman: FirstBaseman = $FirstBaseman
 @onready var result: Label = $Result
 @onready var ball: PitchBall = $Ball
@@ -44,28 +53,48 @@ var _catch_frame := -1
 
 
 func _ready() -> void:
-	for label in ["正面のゴロ", "移動して捕球", "抜けるゴロ"]:
+	for label in TEST_SHOTS:
 		shot_select.add_item(label)
 	pitcher.released.connect(ball.launch)
 	ball.advanced.connect(batter.follow_pitch)
 	ball.contact_reached.connect(batter.impact)
-	ball.grounder_advanced.connect(shortstop.approach)
+	for fielder in infielders:
+		ball.grounder_advanced.connect(fielder.approach)
+		fielder.throw_released.connect(ball.throw_to_first)
 	ball.grounder_advanced.connect(first_baseman.cover_base)
 	ball.grounder_stopped.connect(_on_grounder_stopped)
-	shortstop.throw_released.connect(ball.throw_to_first)
 	ball.throw_advanced.connect(first_baseman.follow_throw)
 	ball.throw_arrived.connect(_on_throw_arrived)
 	resized.connect(_update_layout)
 	_update_layout()
 
 
+func _plan_grounder(shot: Vector2) -> void:
+	var direction := Vector2.UP.rotated(deg_to_rad(-shot.x))
+	var earliest := INF
+	_catcher = null
+	for fielder in infielders:
+		fielder.plan = Grounder.new(direction, shot.y, ball.deceleration,
+				fielder.starting_position, fielder.move_speed, fielder.prepare_ms / 1000.0)
+		# 同じ時刻なら先に登録した野手を優先する。
+		if fielder.plan.caught and fielder.plan.duration < earliest:
+			earliest = fielder.plan.duration
+			_catcher = fielder
+
+	if _catcher == null:
+		# 捕れない場合は全員が同じ打球をそれぞれ届く範囲まで追う。
+		ball.grounder = infielders[0].plan
+	else:
+		ball.grounder = _catcher.plan
+		for fielder in infielders:
+			if fielder != _catcher:
+				fielder.plan = null
+
+
 func _on_pitch_button_pressed() -> void:
 	pitch_button.disabled = true
 	shot_select.disabled = true
-	var shot: Vector2 = TEST_SHOTS[shot_select.selected]
-	ball.grounder = Grounder.new(Vector2.UP.rotated(deg_to_rad(-shot.x)), shot.y,
-			ball.deceleration, shortstop.starting_position, shortstop.move_speed,
-			shortstop.prepare_ms / 1000.0)
+	_plan_grounder(TEST_SHOTS[shot_select.get_item_text(shot_select.selected)])
 	_update_layout()
 	_runner_frame = -1
 	_catch_frame = -1
@@ -87,8 +116,8 @@ func _on_pitch_button_pressed() -> void:
 		await ball.throw_arrived
 	if first_baseman.is_playing():
 		await first_baseman.animation_finished
-	if shortstop.is_playing():
-		await shortstop.animation_finished
+	if _catcher != null and _catcher.is_playing():
+		await _catcher.animation_finished
 	if ball.grounder.caught:
 		result.text = "アウト" if _catch_frame < _runner_frame else "セーフ"
 	else:
@@ -99,7 +128,9 @@ func _on_pitch_button_pressed() -> void:
 	ball.hide()
 	shot_select.disabled = false
 	first_baseman.reset_stance()
-	shortstop.reset_stance()
+	for fielder in infielders:
+		fielder.reset_stance()
+	_catcher = null
 	batter.reset_stance()
 	batter.scale = Vector2.ONE * (batter_height / SpriteBatter.STANDING_HEIGHT)
 	_set_run_progress(0.0)
@@ -110,9 +141,10 @@ func _on_pitch_button_pressed() -> void:
 func _on_grounder_stopped() -> void:
 	first_baseman.finish_cover()
 	if not ball.grounder.caught:
-		shortstop.approach(ball.grounder.duration, ball.grounder.duration)
+		for fielder in infielders:
+			fielder.approach(ball.grounder.duration, ball.grounder.duration)
 		return
-	shortstop.catch_ball()
+	_catcher.catch_ball()
 	ball.hide()
 
 
@@ -160,15 +192,19 @@ func _update_layout() -> void:
 		batter.scale = Vector2.ONE * stance_scale
 	var hand_offset := (batter.contact_point - SpriteBatter.FEET) * stance_scale
 	var contact := field_transform * batter_feet + hand_offset
-	var glove_offset := (shortstop.glove_point - Shortstop.FEET) * shortstop.scale
-	ball.set_path_points(hand, contact, field_transform, glove_offset)
-	shortstop.set_layout(field_transform, ball.grounder)
+	for fielder in infielders:
+		fielder.set_layout(field_transform)
 	first_baseman.set_layout(field_transform, Vector2(1, -1) * BASE_OFFSET)
-	var foot := first_baseman.cover_position
-	var glove := foot + (first_baseman.glove_point - FirstBaseman.FOOT) * first_baseman.scale
-	var feet := shortstop.catch_position
-	var release := feet + (shortstop.release_point + shortstop.offset) * shortstop.scale
-	ball.set_throw_path(release, glove, feet.y, foot.y)
+	# 捕球できない場合も同じ素材のグラブ基準で軌道を描画する。
+	var reference := _catcher if _catcher != null else infielders[0]
+	var glove_offset := (reference.glove_point - Infielder.FEET) * reference.scale
+	if _catcher != null:
+		var foot := first_baseman.cover_position
+		var glove := foot + (first_baseman.glove_point - FirstBaseman.FOOT) * first_baseman.scale
+		var feet := _catcher.catch_position
+		var release := feet + (_catcher.release_point + _catcher.offset) * _catcher.scale
+		ball.set_throw_path(release, glove, feet.y, foot.y)
+	ball.set_path_points(hand, contact, field_transform, glove_offset)
 	queue_redraw()
 
 

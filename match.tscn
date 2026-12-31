@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://pitcher.gd" id="2_pitcher"]
 [ext_resource type="Script" path="res://ball.gd" id="3_ball"]
 [ext_resource type="Script" path="res://batter.gd" id="4_batter"]
-[ext_resource type="Script" path="res://shortstop.gd" id="5_shortstop"]
+[ext_resource type="Script" path="res://infielder.gd" id="5_infielder"]
 [ext_resource type="Script" path="res://first_baseman.gd" id="6_first"]
 
 [node name="Match" type="Control"]
@@ -30,7 +30,12 @@ script = ExtResource("4_batter")
 
 [node name="Shortstop" type="AnimatedSprite2D" parent="."]
 texture_filter = 1
-script = ExtResource("5_shortstop")
+script = ExtResource("5_infielder")
+
+[node name="ThirdBaseman" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+script = ExtResource("5_infielder")
+starting_position = Vector2(-143, -159)
 
 [node name="Ball" type="Node2D" parent="."]
 visible = false

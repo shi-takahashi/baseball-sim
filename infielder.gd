@@ -27,7 +27,7 @@ var _start: Vector2
 var catch_position: Vector2
 var _travel: float
 var _progress := 0.0
-var _can_catch := false
+var plan: Grounder
 
 
 func _ready() -> void:
@@ -52,9 +52,8 @@ func _ready() -> void:
 	reset_stance()
 
 
-func set_layout(field: Transform2D, plan: Grounder) -> void:
+func set_layout(field: Transform2D) -> void:
 	_start = field * starting_position
-	_can_catch = plan != null and plan.caught
 	catch_position = field * plan.fielder_target if plan != null else _start
 	_travel = plan.move_duration if plan != null else 0.0
 	position = _start.lerp(catch_position, _progress)
@@ -64,18 +63,21 @@ func reset_stance() -> void:
 	stop()
 	animation = &"default"
 	has_ball = false
+	plan = null
 	_progress = 0.0
 	position = _start
 
 
 func approach(elapsed: float, duration: float) -> void:
+	if plan == null:
+		return
 	var prepare_at := duration - prepare_ms / 1000.0
 	_progress = minf(elapsed / _travel, 1.0) if _travel > 0.0 else 1.0
 	position = _start.lerp(catch_position, _progress)
-	if _can_catch and elapsed >= prepare_at:
+	if plan.caught and elapsed >= prepare_at:
 		frame = 4
 	elif elapsed >= _travel:
-		frame = 3 if _can_catch else 0
+		frame = 3 if plan.caught else 0
 	else:
 		var times := move_frame_ms.max(Vector3i.ONE)
 		var ms := roundi(elapsed * 1000.0) % (times.x + times.y + times.z)
