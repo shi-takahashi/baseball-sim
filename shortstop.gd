@@ -2,12 +2,13 @@ extends AnimatedSprite2D
 
 signal throw_released
 
+const Grounder = preload("res://grounder.gd")
 const FEET := Vector2(195, 401)
 const STANDING_HEIGHT := 370.0
 
 ## 本塁を原点とする球場座標。
 @export var starting_position := Vector2(-86, -214)
-## 球場座標での毎秒の移動距離。固定プレーのため捕球に必要な速度を下限とする。
+## 球場座標での毎秒の移動距離。捕球に間に合わなくても加速しない。
 @export_range(1.0, 300.0, 1.0, "or_greater") var move_speed := 42.0
 ## 6コマ目のグラブ中心（元画像のピクセル座標）。
 @export var glove_point := Vector2(242, 373)
@@ -24,8 +25,9 @@ const STANDING_HEIGHT := 370.0
 var has_ball := false
 var _start: Vector2
 var catch_position: Vector2
-var _distance: float
+var _travel: float
 var _progress := 0.0
+var _can_catch := false
 
 
 func _ready() -> void:
@@ -50,10 +52,11 @@ func _ready() -> void:
 	reset_stance()
 
 
-func set_layout(field: Transform2D, target: Vector2) -> void:
+func set_layout(field: Transform2D, plan: Grounder) -> void:
 	_start = field * starting_position
-	catch_position = field * target - (glove_point - FEET) * scale
-	_distance = starting_position.distance_to(field.affine_inverse() * catch_position)
+	_can_catch = plan != null and plan.caught
+	catch_position = field * plan.fielder_target if plan != null else _start
+	_travel = plan.move_duration if plan != null else 0.0
 	position = _start.lerp(catch_position, _progress)
 
 
@@ -66,15 +69,13 @@ func reset_stance() -> void:
 
 
 func approach(elapsed: float, duration: float) -> void:
-	# 到達直前に5コマ目の時間を確保する。短い打球でも移動時間を残す。
-	var prepare_at := maxf(duration - prepare_ms / 1000.0, duration * 0.5)
-	var travel := minf(_distance / move_speed, prepare_at)
-	_progress = minf(elapsed / travel, 1.0) if travel > 0.0 else 1.0
+	var prepare_at := duration - prepare_ms / 1000.0
+	_progress = minf(elapsed / _travel, 1.0) if _travel > 0.0 else 1.0
 	position = _start.lerp(catch_position, _progress)
-	if elapsed >= prepare_at:
+	if _can_catch and elapsed >= prepare_at:
 		frame = 4
-	elif elapsed >= travel:
-		frame = 3
+	elif elapsed >= _travel:
+		frame = 3 if _can_catch else 0
 	else:
 		var times := move_frame_ms.max(Vector3i.ONE)
 		var ms := roundi(elapsed * 1000.0) % (times.x + times.y + times.z)

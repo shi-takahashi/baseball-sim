@@ -4,6 +4,7 @@ const SpritePitcher = preload("res://pitcher.gd")
 const SpriteBatter = preload("res://batter.gd")
 const Shortstop = preload("res://shortstop.gd")
 const FirstBaseman = preload("res://first_baseman.gd")
+const Grounder = preload("res://grounder.gd")
 const PitchBall = preload("res://ball.gd")
 
 # 本塁を原点とした平面上の寸法。塁間は水平・垂直方向の成分で指定する。
@@ -14,6 +15,9 @@ const CENTER_DISTANCE := 800.0
 const DEPTH_SCALE := 0.74
 const DIRT := Color("#c58758")
 const CHALK := Color("#fff9e6")
+
+# センターから三塁側への角度（度）と初速（球場座標 / 秒）。
+const TEST_SHOTS := [Vector2(22, 240), Vector2(13, 220), Vector2(9, 310)]
 
 @export_range(1.0, 64.0, 0.5, "or_greater") var batter_height := 28.0
 ## 本塁を原点とした球場座標での両足の中点。
@@ -35,10 +39,13 @@ var _catch_frame := -1
 @onready var first_baseman: FirstBaseman = $FirstBaseman
 @onready var result: Label = $Result
 @onready var ball: PitchBall = $Ball
+@onready var shot_select: OptionButton = $ShotSelect
 @onready var pitch_button: Button = $PitchButton
 
 
 func _ready() -> void:
+	for label in ["正面のゴロ", "移動して捕球", "抜けるゴロ"]:
+		shot_select.add_item(label)
 	pitcher.released.connect(ball.launch)
 	ball.advanced.connect(batter.follow_pitch)
 	ball.contact_reached.connect(batter.impact)
@@ -54,6 +61,12 @@ func _ready() -> void:
 
 func _on_pitch_button_pressed() -> void:
 	pitch_button.disabled = true
+	shot_select.disabled = true
+	var shot: Vector2 = TEST_SHOTS[shot_select.selected]
+	ball.grounder = Grounder.new(Vector2.UP.rotated(deg_to_rad(-shot.x)), shot.y,
+			ball.deceleration, shortstop.starting_position, shortstop.move_speed,
+			shortstop.prepare_ms / 1000.0)
+	_update_layout()
 	_runner_frame = -1
 	_catch_frame = -1
 	pitcher.play()
@@ -67,16 +80,24 @@ func _on_pitch_button_pressed() -> void:
 	batter.pause()
 	if pitcher.is_playing():
 		await pitcher.animation_finished
-	if not first_baseman.has_ball:
+	if not ball.grounder.caught:
+		if ball.is_processing():
+			await ball.grounder_stopped
+	elif not first_baseman.has_ball:
 		await ball.throw_arrived
 	if first_baseman.is_playing():
 		await first_baseman.animation_finished
 	if shortstop.is_playing():
 		await shortstop.animation_finished
-	result.text = "アウト" if _catch_frame < _runner_frame else "セーフ"
+	if ball.grounder.caught:
+		result.text = "アウト" if _catch_frame < _runner_frame else "セーフ"
+	else:
+		result.text = "内野を抜けた"
 	result.show()
 	await get_tree().create_timer(2.0).timeout
 	result.hide()
+	ball.hide()
+	shot_select.disabled = false
 	first_baseman.reset_stance()
 	shortstop.reset_stance()
 	batter.reset_stance()
@@ -88,6 +109,9 @@ func _on_pitch_button_pressed() -> void:
 
 func _on_grounder_stopped() -> void:
 	first_baseman.finish_cover()
+	if not ball.grounder.caught:
+		shortstop.approach(ball.grounder.duration, ball.grounder.duration)
+		return
 	shortstop.catch_ball()
 	ball.hide()
 
@@ -136,8 +160,9 @@ func _update_layout() -> void:
 		batter.scale = Vector2.ONE * stance_scale
 	var hand_offset := (batter.contact_point - SpriteBatter.FEET) * stance_scale
 	var contact := field_transform * batter_feet + hand_offset
-	ball.set_path_points(hand, contact, field_transform)
-	shortstop.set_layout(field_transform, ball.grounder_target)
+	var glove_offset := (shortstop.glove_point - Shortstop.FEET) * shortstop.scale
+	ball.set_path_points(hand, contact, field_transform, glove_offset)
+	shortstop.set_layout(field_transform, ball.grounder)
 	first_baseman.set_layout(field_transform, Vector2(1, -1) * BASE_OFFSET)
 	var foot := first_baseman.cover_position
 	var glove := foot + (first_baseman.glove_point - FirstBaseman.FOOT) * first_baseman.scale

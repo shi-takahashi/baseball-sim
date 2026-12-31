@@ -1,5 +1,7 @@
 extends Node2D
 
+const Grounder = preload("res://grounder.gd")
+
 signal advanced(progress: float)
 signal contact_reached
 signal grounder_advanced(elapsed: float, duration: float)
@@ -15,10 +17,8 @@ enum Phase { PITCH, GROUNDER, THROW }
 @export_range(1, 3000, 1, "or_greater") var throw_ms := 800
 @export_range(0.0, 30.0, 0.5) var throw_arc_px := 5.0
 
-## 本塁を原点とする球場座標。左が三塁側、上がセンター方向。
-@export var grounder_target := Vector2(-50, -184)
-## 打球の初速（球場座標の距離 / 秒）。到達時に速度がゼロになる。
-@export_range(1.0, 1000.0, 1.0, "or_greater") var grounder_speed := 240.0
+## 球場座標での毎秒の減速量。
+@export_range(1.0, 500.0, 1.0, "or_greater") var deceleration := 90.0
 
 @export_range(0.0, 30.0, 0.5, "or_greater") var bounce_height := 5.0
 @export_range(0, 12, 1) var bounce_count := 4
@@ -32,8 +32,8 @@ var _phase := Phase.PITCH
 var _release: Vector2
 var _glove: Vector2
 var _throw_heights: Vector2
-var _ground_start: Vector2
-var _ground_duration: float
+var grounder: Grounder
+var _glove_offset: Vector2
 # ノードの位置は地面上の投影点。高さは画面上のピクセル単位。
 var _height := 0.0
 var _start: Vector2
@@ -53,10 +53,11 @@ func _draw() -> void:
 	draw_circle(Vector2.UP * _height, diameter * 0.5, Color.WHITE, true, -1.0, true)
 
 
-func set_path_points(hand: Vector2, contact: Vector2, field: Transform2D) -> void:
+func set_path_points(hand: Vector2, contact: Vector2, field: Transform2D, glove_offset: Vector2) -> void:
 	_start = hand
 	_contact = contact
 	_field = field
+	_glove_offset = glove_offset
 
 
 func launch() -> void:
@@ -82,31 +83,30 @@ func _process(delta: float) -> void:
 	var progress := minf(_elapsed * 1000.0 / travel_ms, 1.0)
 	position = _start.lerp(_contact, progress)
 	if progress >= 1.0:
-		# 描画中の接触点をそのまま打球の始点にする。
-		_ground_start = _field.affine_inverse() * position
-		# 等減速で終速がゼロなら、平均速度は初速の半分。
-		_ground_duration = 2.0 * _ground_start.distance_to(grounder_target) / grounder_speed
 		_elapsed = 0.0
 		queue_redraw()
 		_phase = Phase.GROUNDER
 		contact_reached.emit()
-		grounder_advanced.emit(0.0, _ground_duration)
+		grounder_advanced.emit(0.0, grounder.duration)
 	else:
 		advanced.emit(progress)
 
 
 func _move_grounder(delta: float) -> void:
 	_elapsed += delta
-	var t := minf(_elapsed / _ground_duration, 1.0) if _ground_duration > 0.0 else 1.0
-	var distance_ratio := t * (2.0 - t)
-	position = _field * _ground_start.lerp(grounder_target, distance_ratio)
+	var t := minf(_elapsed / grounder.duration, 1.0)
+	# 捕球可否にかかわらず、野手と同じ球場座標ならグラブ中心に描く。
+	# インパクト直後だけバット位置との差を滑らかに吸収する。
+	var point := grounder.point_at(_elapsed)
+	var blend := smoothstep(0.0, minf(0.3, grounder.duration), _elapsed)
+	position = _field * point + (_contact - _field.origin).lerp(_glove_offset, blend)
 	_height = _bounce_height_at(t)
 	queue_redraw()
 	if t >= 1.0:
 		set_process(false)
 		grounder_stopped.emit()
 	else:
-		grounder_advanced.emit(_elapsed, _ground_duration)
+		grounder_advanced.emit(_elapsed, grounder.duration)
 
 
 func _bounce_height_at(t: float) -> float:
