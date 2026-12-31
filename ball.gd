@@ -14,6 +14,7 @@ enum Phase { PITCH, BATTED, THROW }
 @export_range(1.0, 12.0, 0.5, "or_greater") var diameter := 3.0
 @export_range(1, 2000, 1, "or_greater") var travel_ms := 450
 
+## 一塁への内野送球時間（ミリ秒）。
 @export_range(1, 3000, 1, "or_greater") var throw_ms := 800
 @export_range(0.0, 30.0, 0.5) var throw_arc_px := 5.0
 
@@ -34,6 +35,7 @@ var _field: Transform2D
 var _phase := Phase.PITCH
 var _release: Vector2
 var _glove: Vector2
+var _throw_seconds: float
 var _throw_heights: Vector2
 var flight: BattedBall
 var _glove_offset: Vector2
@@ -99,7 +101,7 @@ func _move_batted_ball(delta: float) -> void:
 	var t := minf(_elapsed / flight.duration, 1.0)
 	# 打球計算は球場座標で行い、バットとグラブの画像位置との差だけを描画時に補う。
 	var point := flight.point_at(_elapsed)
-	if flight.airborne:
+	if flight.landing_time > 0.0:
 		var start_offset := _contact - _field.origin
 		start_offset.y += BattedBall.CONTACT_HEIGHT * height_scale
 		var end_offset := Vector2.ZERO
@@ -107,10 +109,13 @@ func _move_batted_ball(delta: float) -> void:
 			end_offset = _glove_offset + Vector2.DOWN * flight.height_at(flight.duration) * height_scale
 		position = _field * point + start_offset.lerp(end_offset, t)
 		_height = flight.height_at(minf(_elapsed, flight.duration)) * height_scale
+		if _elapsed > flight.landing_time and flight.duration > flight.landing_time:
+			var rolling := (_elapsed - flight.landing_time) / (flight.duration - flight.landing_time)
+			_height = _bounce_height_at(rolling, mini(2, bounce_count))
 	else:
 		var blend := smoothstep(0.0, minf(0.3, flight.duration), _elapsed)
 		position = _field * point + (_contact - _field.origin).lerp(_glove_offset, blend)
-		_height = _bounce_height_at(t)
+		_height = _bounce_height_at(t, bounce_count)
 	queue_redraw()
 	if t >= 1.0:
 		set_process(false)
@@ -119,25 +124,27 @@ func _move_batted_ball(delta: float) -> void:
 		batted_ball_advanced.emit(_elapsed, flight.duration)
 
 
-func _bounce_height_at(t: float) -> float:
-	if bounce_count == 0 or t >= 1.0:
+func _bounce_height_at(t: float, count: int) -> float:
+	if count == 0 or t >= 1.0:
 		return 0.0
 
 	# 各区間の両端で接地し、中点で最高点に達する放物線。
-	var cycle := t * bounce_count
+	var cycle := t * count
 	var index := floori(cycle)
 	var phase := cycle - index
 	var peak := bounce_height * pow(bounce_retention, index)
 	return peak * 4.0 * phase * (1.0 - phase)
 
 
-func set_throw_path(hand: Vector2, glove: Vector2, from_y: float, to_y: float) -> void:
+func set_throw_path(hand: Vector2, glove: Vector2,
+		from_y: float, to_y: float, seconds: float) -> void:
+	_throw_seconds = maxf(seconds, 0.001)
 	_release = hand
 	_glove = glove
 	_throw_heights = Vector2(from_y - hand.y, to_y - glove.y)
 
 
-func throw_to_first() -> void:
+func start_throw() -> void:
 	_phase = Phase.THROW
 	_elapsed = 0.0
 	show()
@@ -147,7 +154,7 @@ func throw_to_first() -> void:
 
 func _move_throw(delta: float) -> void:
 	_elapsed += delta
-	var t := minf(_elapsed * 1000.0 / throw_ms, 1.0)
+	var t := minf(_elapsed / _throw_seconds, 1.0)
 	# 影は地面を直進し、白球だけを手元・グラブの高さと弧の分だけ浮かせる。
 	var height := lerpf(_throw_heights.x, _throw_heights.y, t)
 	position = _release.lerp(_glove, t) + Vector2.DOWN * height

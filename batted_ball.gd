@@ -7,7 +7,11 @@ const STEP := 0.01
 const CONTACT_HEIGHT := 14.0
 const GRAVITY := 135.0
 
-var airborne := false
+# 接地後は水平速度の一部を残してゴロと同じ減速を適用する。
+const LANDING_RETENTION := 0.55
+
+var landing_time := 0.0
+var caught_in_air := false
 var _vertical_speed := 0.0
 var caught := false
 var duration: float
@@ -15,20 +19,22 @@ var fielder_target: Vector2
 var move_duration: float
 var _velocity: Vector2
 var _stop_time: float
+var _roll_time: float
 
 
 func _init(direction: Vector2, speed: float, deceleration: float,
 		start: Vector2, move_speed: float, prepare_seconds: float,
 		launch_deg := 0.0, reach_height := 16.0) -> void:
-	airborne = launch_deg > 0.0
 	var angle := deg_to_rad(launch_deg)
 	_velocity = direction.normalized() * speed * cos(angle)
-	if airborne:
+	if launch_deg > 0.0:
 		_vertical_speed = speed * sin(angle)
 		var root := sqrt(_vertical_speed * _vertical_speed + 2.0 * GRAVITY * CONTACT_HEIGHT)
-		_stop_time = (_vertical_speed + root) / GRAVITY
-	else:
-		_stop_time = speed / deceleration
+		landing_time = (_vertical_speed + root) / GRAVITY
+	_roll_time = _velocity.length() / deceleration
+	if landing_time > 0.0:
+		_roll_time *= LANDING_RETENTION
+	_stop_time = landing_time + _roll_time
 	duration = _stop_time
 	var closest_gap := INF
 	for i in range(1, ceili(_stop_time / STEP) + 1):
@@ -37,10 +43,11 @@ func _init(direction: Vector2, speed: float, deceleration: float,
 		var distance := start.distance_to(point)
 		var available := maxf(t - prepare_seconds, 0.0)
 		var travel := distance / move_speed
-		if airborne and height_at(t) > reach_height:
+		if height_at(t) > reach_height:
 			continue
 		# 接地時刻そのものはノーバウンド捕球に含めない。
-		if travel + prepare_seconds <= t and (not airborne or t < _stop_time):
+		if travel + prepare_seconds <= t:
+			caught_in_air = t < landing_time
 			caught = true
 			duration = t
 			fielder_target = point
@@ -60,12 +67,14 @@ func _init(direction: Vector2, speed: float, deceleration: float,
 func point_at(seconds: float) -> Vector2:
 	# 等減速運動。捕球時にはまだ速度が残っていてよい。
 	var t := minf(seconds, duration)
-	if airborne:
+	if t <= landing_time:
 		return _velocity * t
-	return _velocity * (t * (1.0 - 0.5 * t / _stop_time))
+	var roll := minf(t - landing_time, _roll_time)
+	var retention := LANDING_RETENTION if landing_time > 0.0 else 1.0
+	return _velocity * (landing_time + retention * roll * (1.0 - 0.5 * roll / _roll_time))
 
 
 func height_at(seconds: float) -> float:
-	if not airborne or seconds >= _stop_time:
+	if seconds >= landing_time:
 		return 0.0
 	return CONTACT_HEIGHT + seconds * (_vertical_speed - 0.5 * GRAVITY * seconds)
