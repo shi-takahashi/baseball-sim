@@ -1,15 +1,15 @@
 extends Node2D
 
-const Grounder = preload("res://grounder.gd")
+const BattedBall = preload("res://batted_ball.gd")
 
 signal advanced(progress: float)
 signal contact_reached
-signal grounder_advanced(elapsed: float, duration: float)
-signal grounder_stopped
+signal batted_ball_advanced(elapsed: float, duration: float)
+signal batted_ball_stopped
 signal throw_advanced(progress: float)
 signal throw_arrived
 
-enum Phase { PITCH, GROUNDER, THROW }
+enum Phase { PITCH, BATTED, THROW }
 
 @export_range(1.0, 12.0, 0.5, "or_greater") var diameter := 3.0
 @export_range(1, 2000, 1, "or_greater") var travel_ms := 450
@@ -27,12 +27,15 @@ enum Phase { PITCH, GROUNDER, THROW }
 @export var shadow_size := Vector2(4, 2)
 @export_range(0.0, 1.0, 0.01) var shadow_opacity := 0.4
 
+## 俯瞰画面での高さの表示倍率。
+@export_range(0.1, 2.0, 0.05) var height_scale := 0.7
+
 var _field: Transform2D
 var _phase := Phase.PITCH
 var _release: Vector2
 var _glove: Vector2
 var _throw_heights: Vector2
-var grounder: Grounder
+var flight: BattedBall
 var _glove_offset: Vector2
 # ノードの位置は地面上の投影点。高さは画面上のピクセル単位。
 var _height := 0.0
@@ -75,8 +78,8 @@ func _process(delta: float) -> void:
 	if _phase == Phase.THROW:
 		_move_throw(delta)
 		return
-	if _phase == Phase.GROUNDER:
-		_move_grounder(delta)
+	if _phase == Phase.BATTED:
+		_move_batted_ball(delta)
 		return
 
 	_elapsed += delta
@@ -84,29 +87,36 @@ func _process(delta: float) -> void:
 	position = _start.lerp(_contact, progress)
 	if progress >= 1.0:
 		_elapsed = 0.0
-		queue_redraw()
-		_phase = Phase.GROUNDER
+		_phase = Phase.BATTED
 		contact_reached.emit()
-		grounder_advanced.emit(0.0, grounder.duration)
+		_move_batted_ball(0.0)
 	else:
 		advanced.emit(progress)
 
 
-func _move_grounder(delta: float) -> void:
+func _move_batted_ball(delta: float) -> void:
 	_elapsed += delta
-	var t := minf(_elapsed / grounder.duration, 1.0)
-	# 捕球可否にかかわらず、野手と同じ球場座標ならグラブ中心に描く。
-	# インパクト直後だけバット位置との差を滑らかに吸収する。
-	var point := grounder.point_at(_elapsed)
-	var blend := smoothstep(0.0, minf(0.3, grounder.duration), _elapsed)
-	position = _field * point + (_contact - _field.origin).lerp(_glove_offset, blend)
-	_height = _bounce_height_at(t)
+	var t := minf(_elapsed / flight.duration, 1.0)
+	# 打球計算は球場座標で行い、バットとグラブの画像位置との差だけを描画時に補う。
+	var point := flight.point_at(_elapsed)
+	if flight.airborne:
+		var start_offset := _contact - _field.origin
+		start_offset.y += BattedBall.CONTACT_HEIGHT * height_scale
+		var end_offset := Vector2.ZERO
+		if flight.caught:
+			end_offset = _glove_offset + Vector2.DOWN * flight.height_at(flight.duration) * height_scale
+		position = _field * point + start_offset.lerp(end_offset, t)
+		_height = flight.height_at(minf(_elapsed, flight.duration)) * height_scale
+	else:
+		var blend := smoothstep(0.0, minf(0.3, flight.duration), _elapsed)
+		position = _field * point + (_contact - _field.origin).lerp(_glove_offset, blend)
+		_height = _bounce_height_at(t)
 	queue_redraw()
 	if t >= 1.0:
 		set_process(false)
-		grounder_stopped.emit()
+		batted_ball_stopped.emit()
 	else:
-		grounder_advanced.emit(_elapsed, grounder.duration)
+		batted_ball_advanced.emit(_elapsed, flight.duration)
 
 
 func _bounce_height_at(t: float) -> float:

@@ -2,7 +2,7 @@ extends AnimatedSprite2D
 
 signal throw_released
 
-const Grounder = preload("res://grounder.gd")
+const BattedBall = preload("res://batted_ball.gd")
 const FEET := Vector2(195, 401)
 const STANDING_HEIGHT := 370.0
 
@@ -10,6 +10,8 @@ const STANDING_HEIGHT := 370.0
 @export var starting_position := Vector2(-64, -230)
 ## 球場座標での毎秒の移動距離。捕球に間に合わなくても加速しない。
 @export_range(1.0, 300.0, 1.0, "or_greater") var move_speed := 42.0
+## ジャンプせずに捕球できる高さ（球場座標）。
+@export_range(1.0, 30.0, 0.5) var reach_height := 16.0
 ## 6コマ目のグラブ中心（元画像のピクセル座標）。
 @export var glove_point := Vector2(242, 373)
 ## 2〜4コマ目の移動、5コマ目の捕球準備、6〜8コマ目の捕球・送球準備。
@@ -27,7 +29,7 @@ var _start: Vector2
 var catch_position: Vector2
 var _travel: float
 var _progress := 0.0
-var plan: Grounder
+var plan: BattedBall
 var _carry_target: Vector2
 var _carry_progress := 0.0
 
@@ -80,7 +82,9 @@ func _moves_left() -> bool:
 
 
 func glove_offset() -> Vector2:
-	var point := (glove_point - FEET) * scale
+	# 空中捕球には7コマ目の胸元のグラブを流用する。
+	var glove := Vector2(262, 267) if plan != null and plan.airborne else glove_point
+	var point := (glove - FEET) * scale
 	if _moves_left():
 		point.x = -point.x
 	return point
@@ -105,7 +109,9 @@ func approach(elapsed: float, duration: float) -> void:
 	var prepare_at := duration - prepare_ms / 1000.0
 	_progress = minf(elapsed / _travel, 1.0) if _travel > 0.0 else 1.0
 	position = _start.lerp(catch_position, _progress)
-	if plan.caught and elapsed >= prepare_at:
+	if plan.airborne and elapsed >= _travel:
+		frame = 0
+	elif plan.caught and elapsed >= prepare_at:
 		frame = 4
 	elif elapsed >= _travel:
 		frame = 3 if plan.caught else 0
@@ -119,7 +125,7 @@ func catch_ball() -> void:
 	_progress = 1.0
 	position = catch_position
 	has_ball = true
-	set_frame_and_progress(5, 0.0)
+	set_frame_and_progress(6 if plan.airborne else 5, 0.0)
 	play()
 
 
