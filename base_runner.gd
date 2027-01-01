@@ -16,6 +16,7 @@ var progress := 0.0
 var _bases: Array[Vector2]
 var _field: Transform2D
 var _leg: float
+var _motion: Tween
 
 
 func place(base: int, bases: Array[Vector2]) -> void:
@@ -72,12 +73,21 @@ func return_to_base(elapsed: float) -> void:
 func _run_to(goal: float) -> void:
 	run_state = RunState.RETURNING if goal == 0.0 else RunState.RUNNING
 	play(&"run")
-	var motion := create_tween()
-	motion.tween_method(_move, progress, goal, absf(goal - progress) * _leg)
-	await motion.finished
+	_motion = create_tween()
+	_motion.tween_method(_move, progress, goal, absf(goal - progress) * _leg)
+	await _motion.finished
 	pause()
 	run_state = RunState.SCORED if destination == 4 else RunState.SAFE
 	settled.emit()
+
+
+func stop_running(out: bool) -> void:
+	if _motion != null and _motion.is_running():
+		_motion.kill()
+	pause()
+	if out:
+		run_state = RunState.OUT
+	hide()
 
 
 func _move(value: float) -> void:

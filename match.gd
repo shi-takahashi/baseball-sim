@@ -1,6 +1,5 @@
 extends Control
 
-signal cover_ready
 signal defense_finished
 
 enum FirstPlay { NORMAL, CARRY, PITCHER_COVER }
@@ -15,6 +14,12 @@ const PitchBall = preload("res://ball.gd")
 
 # インパクトからの時刻と実際の再生に使う移動時間をひとまとめにする。
 class ThrowPlan:
+	signal cover_ready
+
+	var covered := false
+	var sender: Infielder
+	var origin: Vector2
+	var wait_before_throw := 0.0
 	var base: int
 	var cover: Infielder
 	var target: Vector2
@@ -98,6 +103,12 @@ const RUNNER_TESTS := {
 	"送球・一塁で中前打": [1, Vector3(3, 340, 0)],
 	"送球・二塁で左前打": [2, Vector3(29, 295, 16)],
 	"送球・一塁の緩いゴロ": [1, Vector3(-16, 174, 0)],
+	"連続守備・遊ゴロ": [1, Vector3(16, 320, 0)],
+	"連続守備・二ゴロ": [1, Vector3(-16, 320, 0)],
+	"連続守備・三ゴロ": [1, Vector3(32, 380, 0)],
+	"連続守備・一ゴロ": [1, Vector3(-32, 380, 0)],
+	"連続守備・緩い遊ゴロ": [1, Vector3(16, 215, 0)],
+	"連続守備・緩い二ゴロ": [1, Vector3(-16, 175, 0)],
 }
 
 @export_range(1.0, 64.0, 0.5, "or_greater") var batter_height := 28.0
@@ -114,9 +125,14 @@ const RUNNER_TESTS := {
 ## 投手がマウンドから一塁へ走る速度（球場座標 / 秒）。
 @export_range(1.0, 300.0, 1.0) var pitcher_cover_speed := 75.0
 
+## 各テスト開始時のアウト数。プレーごとにリセットする。
+@export_range(0, 2) var starting_outs := 0
+
+var _outs: int
 var _throw: ThrowPlan
+var _next_throw: ThrowPlan
+var _active: ThrowPlan
 var _defense_done := false
-var _covered := false
 var field_transform: Transform2D
 var _air_delay := INF
 var _advance := false
@@ -160,7 +176,7 @@ func _ready() -> void:
 	ball.contact_reached.connect(_start_cover)
 	ball.batted_ball_stopped.connect(_on_batted_ball_stopped)
 	ball.throw_advanced.connect(func(t: float) -> void:
-		if _throw.base == 1:
+		if _active.base == 1:
 			_receiver.follow_throw(t)
 	)
 	ball.throw_arrived.connect(_on_throw_arrived)
@@ -228,12 +244,17 @@ func _plan_batted_ball(shot: Vector3) -> void:
 			fielder.plan = null
 
 
-func _candidate(base: int) -> ThrowPlan:
+func _candidate(base: int, previous: ThrowPlan = null) -> ThrowPlan:
 	var option := ThrowPlan.new()
 	option.base = base
 	option.force = base == 1 or (base == 2 and lead.visible and lead.start_base == 1)
-	var point := ball.flight.fielder_target
+	option.sender = _catcher if previous == null else previous.cover
+	option.origin = ball.flight.fielder_target if previous == null else previous.target
+	var point := option.origin
 	var ready := ball.flight.duration + _seconds(_catcher.catch_frame_ms)
+	if previous != null:
+		# 返球を受ける胸元のグラブ（7コマ目）から送球の振りかぶりへ。
+		ready = previous.eta + option.sender.catch_frame_ms.y / 1000.0
 	match base:
 		1:
 			option.target = FIRST_BASE + first_baseman.cover_offset
@@ -257,9 +278,15 @@ func _candidate(base: int) -> ThrowPlan:
 		var fielder := option.cover
 		option.cover_time = fielder.starting_position.distance_to(option.target) / fielder.move_speed
 	var distance := point.distance_to(option.target)
-	option.travel = distance / _catcher.return_speed
-	option.eta = maxf(ready, option.cover_time) + _seconds(_catcher.windup_ms) + option.travel
-	if option.first_play == FirstPlay.PITCHER_COVER and ready + distance / _catcher.move_speed <= option.eta:
+	option.travel = distance / option.sender.return_speed
+	var windup := _seconds(option.sender.windup_ms)
+	# 二塁カバーと送球を並行し、受け手より先にボールが着かないようにする。
+	var earliest := option.cover_time
+	if base == 2:
+		earliest -= windup + option.travel
+	option.wait_before_throw = maxf(0.0, earliest - ready)
+	option.eta = ready + option.wait_before_throw + windup + option.travel
+	if previous == null and option.first_play == FirstPlay.PITCHER_COVER and ready + distance / _catcher.move_speed <= option.eta:
 		option.first_play = FirstPlay.CARRY
 		option.travel = distance / _catcher.move_speed
 		option.cover_time = 0.0
@@ -270,7 +297,9 @@ func _candidate(base: int) -> ThrowPlan:
 func _plan_play(speed: float) -> void:
 	_leg_seconds = run_seconds / speed
 	_advance = false
-	_covered = false
+	_outs = starting_outs
+	_next_throw = null
+	_active = null
 	_defense_done = false
 	_receiver = first_baseman
 	_throw = null
@@ -284,7 +313,7 @@ func _plan_play(speed: float) -> void:
 	if _catcher == null or ball.flight.caught_in_air:
 		return
 
-	# 各塁への直送を仮定して進塁を予測し、同じ候補から送球先を一度だけ選ぶ。
+	# 各塁への直送を仮定して進塁を予測し、同じ候補から最初の送球先を選ぶ。
 	var first := _candidate(1)
 	var second := _candidate(2)
 	var batter_first := batter.swing_remaining_seconds() + _leg_seconds
@@ -314,7 +343,11 @@ func _plan_play(speed: float) -> void:
 		_throw = second
 	if _throw.cover != null:
 		_throw.cover.plan = null
-	if _throw.first_play == FirstPlay.PITCHER_COVER:
+	_active = _throw
+	if _throw == second and second.beats_force(lead_next) and _outs < 2:
+		_next_throw = _candidate(1, second)
+	var first_cover := _next_throw if _next_throw != null else _throw
+	if first_cover.first_play == FirstPlay.PITCHER_COVER:
 		_receiver = pitcher_cover
 
 
@@ -326,17 +359,24 @@ func _start_cover() -> void:
 	if _catcher == first_fielder:
 		first_baseman.hide()
 		first_fielder.show()
-	if _throw == null or _throw.first_play == FirstPlay.CARRY:
+	if _throw != null:
+		_cover(_throw)
+	if _next_throw != null:
+		_cover(_next_throw)
+
+
+func _cover(plan: ThrowPlan) -> void:
+	if plan.first_play == FirstPlay.CARRY:
 		return
-	if _throw.cover != null:
-		await _throw.cover.cover_base(_throw.cover_time)
+	if plan.cover != null:
+		await plan.cover.cover_base(plan.cover_time)
 	else:
-		if _throw.first_play == FirstPlay.PITCHER_COVER:
+		if plan.first_play == FirstPlay.PITCHER_COVER:
 			pitcher.hide()
 			pitcher_cover.show()
-		await _receiver.cover_base(_throw.cover_time)
-	_covered = true
-	cover_ready.emit()
+		await _receiver.cover_base(plan.cover_time)
+	plan.covered = true
+	plan.cover_ready.emit()
 
 
 func _on_pitch_button_pressed() -> void:
@@ -359,10 +399,15 @@ func _on_pitch_button_pressed() -> void:
 		if _catcher.is_playing():
 			await _catcher.animation_finished
 		batter.run_state = SpriteBatter.RunState.OUT
+		_outs += 1
 		batter.arrival_seconds = -1.0
 		result.text = "アウト"
 	else:
 		await _finish_grounder()
+	if _outs >= 3:
+		result.text += "・チェンジ"
+		if lead.visible:
+			lead.stop_running(false)
 	if lead.visible:
 		if batter.run_state == SpriteBatter.RunState.OUT:
 			batter.hide()
@@ -390,6 +435,8 @@ func _on_pitch_button_pressed() -> void:
 		fielder.reset_stance()
 	_catcher = null
 	_throw = null
+	_next_throw = null
+	_active = null
 	plate_cover.reset_stance()
 	_run = null
 	_advance = false
@@ -414,32 +461,31 @@ func _start_runner() -> void:
 
 
 func _finish_grounder() -> void:
-	await _run.finished
-	batter.run_state = SpriteBatter.RunState.SAFE
-	if pitcher.is_playing():
-		await pitcher.animation_finished
 	if _throw == null:
 		if ball.is_processing():
 			await ball.batted_ball_stopped
+	elif not _defense_done:
+		await defense_finished
+	if _run.is_running():
+		await _run.finished
+	if batter.run_state == SpriteBatter.RunState.RUNNING and _outs < 3:
+		batter.run_state = SpriteBatter.RunState.SAFE
+	if pitcher.is_playing():
+		await pitcher.animation_finished
+	if _throw == null:
 		result.text = "落下" if ball.flight.landing_time > 0.0 else "内野を抜けた"
 		return
-	if not _defense_done:
-		await defense_finished
 	if _receiver.is_playing():
 		await _receiver.animation_finished
-	if _catcher.is_playing():
-		await _catcher.animation_finished
-
-	# 実際の捕球完了を待ち、判定には描画フレームに依存しないプレー内時刻を使う。
-	if _throw.base == 1:
-		if _covered and _throw.beats_force(batter.arrival_seconds):
-			batter.run_state = SpriteBatter.RunState.OUT
+	if _active.sender.is_playing():
+		await _active.sender.animation_finished
+	if lead.run_state == SpriteBatter.RunState.OUT:
+		if batter.run_state == SpriteBatter.RunState.OUT:
+			result.text = "併殺"
+		else:
+			result.text = "二塁アウト" if _outs == 3 else "二塁アウト・打者セーフ"
+	elif _throw.base == 1:
 		result.text = "アウト" if batter.run_state == SpriteBatter.RunState.OUT else "セーフ"
-	elif _covered and lead.destination == 2 and _throw.beats_force(lead.arrival_seconds):
-		if lead.run_state != SpriteBatter.RunState.SAFE:
-			await lead.settled
-		lead.run_state = SpriteBatter.RunState.OUT
-		result.text = "二塁アウト・打者セーフ"
 	else:
 		result.text = "二塁打" if _advance else "単打"
 
@@ -447,7 +493,10 @@ func _finish_grounder() -> void:
 func _on_batted_ball_stopped() -> void:
 	if lead.visible:
 		if ball.flight.caught_in_air:
-			lead.return_to_base(ball.flight.duration)
+			if _outs == 2:
+				lead.stop_running(false)
+			else:
+				lead.return_to_base(ball.flight.duration)
 		else:
 			lead.follow_ball(ball.flight.duration)
 	if not ball.flight.caught:
@@ -464,26 +513,58 @@ func _on_batted_ball_stopped() -> void:
 	await _catcher.animation_finished
 	if _throw.first_play == FirstPlay.CARRY:
 		await first_fielder.carry_to_base(_throw.travel)
-		_covered = true
-		_finish_defense()
-		return
-	if not _covered:
-		await cover_ready
-	if _throw.cover != null:
-		_throw.cover.face_return(_catcher.position.x < _throw.cover.position.x)
-	_catcher.throw_ball(_throw.target.x < ball.flight.fielder_target.x)
+		_throw.covered = true
+		_resolve_play(_throw)
+	else:
+		_send(_throw)
+
+
+func _send(plan: ThrowPlan) -> void:
+	_active = plan
+	if plan.base == 2:
+		if plan.wait_before_throw > 0.0:
+			await get_tree().create_timer(plan.wait_before_throw).timeout
+	elif not plan.covered:
+		await plan.cover_ready
+	if plan.cover != null:
+		plan.cover.face_return(plan.origin.x < plan.target.x)
+	_set_throw_path(plan)
+	plan.sender.throw_ball(plan.target.x < plan.origin.x)
 
 
 func _on_throw_arrived() -> void:
+	if not _active.covered:
+		await _active.cover_ready
 	ball.hide()
-	if _throw.cover != null:
-		_throw.cover.receive_return()
+	if _active.cover != null:
+		_active.cover.receive_return()
 	else:
 		_receiver.catch_ball()
-	_finish_defense()
+	_resolve_play(_active)
 
 
-func _finish_defense() -> void:
+func _resolve_play(plan: ThrowPlan) -> void:
+	var runner := batter if plan.base == 1 else lead
+	if plan.covered and plan.beats_force(runner.arrival_seconds):
+		_outs += 1
+		if runner == lead:
+			lead.stop_running(true)
+		if _outs >= 3 and lead.visible:
+			lead.stop_running(false)
+		if runner == batter or _outs >= 3:
+			_run.kill()
+			batter.pause()
+			batter.hide()
+			if runner == batter:
+				batter.run_state = SpriteBatter.RunState.OUT
+			else:
+				batter.run_state = SpriteBatter.RunState.WAITING
+		# 最初の捕球者ではなく、今ボールを持つ選手が次の送球者になる。
+		if (plan == _throw and _next_throw != null and _outs < 3
+				and _next_throw.beats_force(batter.arrival_seconds)):
+			await get_tree().create_timer(plan.cover.catch_frame_ms.y / 1000.0).timeout
+			_send(_next_throw)
+			return
 	_defense_done = true
 	defense_finished.emit()
 
@@ -548,19 +629,23 @@ func _update_layout() -> void:
 	# 捕球できない場合も同じ素材のグラブ基準で軌道を描画する。
 	var reference: Infielder = _catcher if _catcher != null else $Shortstop
 	var glove_offset := reference.glove_offset()
-	if _throw != null and _throw.first_play != FirstPlay.CARRY:
-		var foot := _receiver.cover_position
-		var glove := foot + (_receiver.glove_point - FirstBaseman.FOOT) * _receiver.scale
-		var feet := _catcher.catch_position
-		var hand_delta := (_catcher.release_point - Infielder.FEET) * _catcher.scale
-		if _throw.cover != null:
-			foot = _throw.cover.catch_position
-			glove = foot + _throw.cover.receive_offset(feet.x < foot.x)
-		if foot.x < feet.x:
-			hand_delta.x *= -1.0
-		ball.set_throw_path(feet + hand_delta, glove, feet.y, foot.y, _throw.travel)
+	if _active != null and _active.first_play != FirstPlay.CARRY:
+		_set_throw_path(_active)
 	ball.set_path_points(hand, contact, field_transform, glove_offset)
 	queue_redraw()
+
+
+func _set_throw_path(plan: ThrowPlan) -> void:
+	var foot := _receiver.cover_position
+	var glove := foot + (_receiver.glove_point - FirstBaseman.FOOT) * _receiver.scale
+	var feet := field_transform * plan.origin
+	var hand_delta := (plan.sender.release_point - Infielder.FEET) * plan.sender.scale
+	if plan.cover != null:
+		foot = plan.cover.catch_position
+		glove = foot + plan.cover.receive_offset(feet.x < foot.x)
+	if foot.x < feet.x:
+		hand_delta.x *= -1.0
+	ball.set_throw_path(feet + hand_delta, glove, feet.y, foot.y, plan.travel)
 
 
 func _draw() -> void:
