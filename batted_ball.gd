@@ -18,7 +18,7 @@ var duration: float
 var fielder_target: Vector2
 var move_duration: float
 var _velocity: Vector2
-var _stop_time: float
+var stop_time: float
 var _roll_time: float
 
 
@@ -34,11 +34,11 @@ func _init(direction: Vector2, speed: float, deceleration: float,
 	_roll_time = _velocity.length() / deceleration
 	if landing_time > 0.0:
 		_roll_time *= LANDING_RETENTION
-	_stop_time = landing_time + _roll_time
-	duration = _stop_time
+	stop_time = landing_time + _roll_time
+	duration = stop_time
 	var closest_gap := INF
-	for i in range(1, ceili(_stop_time / STEP) + 1):
-		var t := minf(i * STEP, _stop_time)
+	for i in range(1, ceili(stop_time / STEP) + 1):
+		var t := minf(i * STEP, stop_time)
 		var point := point_at(t)
 		var distance := start.distance_to(point)
 		var available := maxf(t - prepare_seconds, 0.0)
@@ -78,3 +78,11 @@ func height_at(seconds: float) -> float:
 	if seconds >= landing_time:
 		return 0.0
 	return CONTACT_HEIGHT + seconds * (_vertical_speed - 0.5 * GRAVITY * seconds)
+
+
+# 転がっている間に届かなかった外野手が、停止地点で拾う。
+func plan_pickup(start: Vector2, speed: float, prepare: float) -> void:
+	fielder_target = point_at(stop_time)
+	move_duration = start.distance_to(fielder_target) / speed
+	duration = maxf(stop_time, move_duration + prepare)
+	caught = true

@@ -63,9 +63,11 @@ func _ready() -> void:
 	reset_stance()
 
 
-func set_layout(field: Transform2D) -> void:
+func set_layout(field: Transform2D, cover_target := Vector2.ZERO) -> void:
 	_start = field * starting_position
 	catch_position = field * plan.fielder_target if plan != null else _start
+	if cover_target != Vector2.ZERO:
+		catch_position = field * cover_target
 	_travel = plan.move_duration if plan != null else 0.0
 	position = _start.lerp(catch_position, _progress)
 
@@ -176,3 +178,19 @@ func face_return(from_left: bool) -> void:
 func receive_return() -> void:
 	has_ball = true
 	frame = 6
+
+
+func cover_base(seconds: float) -> void:
+	_face_left(catch_position.x < _start.x)
+	play(&"carry")
+	var run := create_tween()
+	run.tween_method(_move_to_cover, 0.0, 1.0, seconds)
+	await run.finished
+	stop()
+	animation = &"default"
+	frame = 0
+
+
+func _move_to_cover(progress: float) -> void:
+	_progress = progress
+	position = _start.lerp(catch_position, progress)

@@ -10,6 +10,8 @@ const STANDING_HEIGHT := 402.0 - 102.0
 const RUN_FEET := Vector2(210, 401)
 const RUN_HEIGHT := 360.0
 
+## 基準走力に対する倍率。大きいほど塁間の所要時間が短くなる。
+@export_range(0.5, 1.5, 0.05) var speed_factor := 1.0
 @export_range(1, 1000, 1, "or_greater") var run_frame_ms := 100
 
 ## 6コマ目のバット上の到達点（元画像のピクセル座標）。
@@ -52,6 +54,18 @@ func impact() -> void:
 	play()
 
 
+func swing_remaining_seconds() -> float:
+	var ms := 0
+	for i in range(IMPACT_FRAME, FRAME_MS.size()):
+		ms += FRAME_MS[i]
+	return ms / 1000.0
+
+
+func face_second() -> void:
+	flip_h = true
+	offset.x = RUN_FEET.x - sprite_frames.get_frame_texture(&"run", 0).get_width()
+
+
 func start_running() -> void:
 	sprite_frames.set_animation_speed(&"run", 1000.0 / run_frame_ms)
 	offset = -RUN_FEET
@@ -59,6 +73,7 @@ func start_running() -> void:
 
 
 func reset_stance() -> void:
+	flip_h = false
 	stop()
 	animation = &"default"
 	offset = -FEET

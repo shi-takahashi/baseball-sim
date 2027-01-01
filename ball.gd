@@ -99,6 +99,8 @@ func _process(delta: float) -> void:
 func _move_batted_ball(delta: float) -> void:
 	_elapsed += delta
 	var t := minf(_elapsed / flight.duration, 1.0)
+	var moving_time := minf(flight.duration, flight.stop_time)
+	var motion := minf(_elapsed / moving_time, 1.0)
 	# 打球計算は球場座標で行い、バットとグラブの画像位置との差だけを描画時に補う。
 	var point := flight.point_at(_elapsed)
 	if flight.landing_time > 0.0:
@@ -107,15 +109,15 @@ func _move_batted_ball(delta: float) -> void:
 		var end_offset := Vector2.ZERO
 		if flight.caught:
 			end_offset = _glove_offset + Vector2.DOWN * flight.height_at(flight.duration) * height_scale
-		position = _field * point + start_offset.lerp(end_offset, t)
+		position = _field * point + start_offset.lerp(end_offset, motion)
 		_height = flight.height_at(minf(_elapsed, flight.duration)) * height_scale
-		if _elapsed > flight.landing_time and flight.duration > flight.landing_time:
-			var rolling := (_elapsed - flight.landing_time) / (flight.duration - flight.landing_time)
+		if _elapsed > flight.landing_time and moving_time > flight.landing_time:
+			var rolling := (_elapsed - flight.landing_time) / (moving_time - flight.landing_time)
 			_height = _bounce_height_at(rolling, mini(2, bounce_count))
 	else:
 		var blend := smoothstep(0.0, minf(0.3, flight.duration), _elapsed)
 		position = _field * point + (_contact - _field.origin).lerp(_glove_offset, blend)
-		_height = _bounce_height_at(t, bounce_count)
+		_height = _bounce_height_at(motion, bounce_count)
 	queue_redraw()
 	if t >= 1.0:
 		set_process(false)
