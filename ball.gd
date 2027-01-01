@@ -14,8 +14,6 @@ enum Phase { PITCH, BATTED, THROW }
 @export_range(1.0, 12.0, 0.5, "or_greater") var diameter := 3.0
 @export_range(1, 2000, 1, "or_greater") var travel_ms := 450
 
-## 一塁への内野送球時間（ミリ秒）。
-@export_range(1, 3000, 1, "or_greater") var throw_ms := 800
 @export_range(0.0, 30.0, 0.5) var throw_arc_px := 5.0
 
 ## 球場座標での毎秒の減速量。

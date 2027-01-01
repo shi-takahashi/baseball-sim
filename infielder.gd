@@ -10,7 +10,7 @@ const STANDING_HEIGHT := 370.0
 @export var starting_position := Vector2(-64, -230)
 ## 球場座標での毎秒の移動距離。捕球に間に合わなくても加速しない。
 @export_range(1.0, 300.0, 1.0, "or_greater") var move_speed := 42.0
-## 外野から内野への返球速度（球場座標 / 秒）。
+## 内野送球・外野返球の速度（球場座標 / 秒）。
 @export_range(1.0, 500.0, 1.0, "or_greater") var return_speed := 210.0
 ## ジャンプせずに捕球できる高さ（球場座標）。
 @export_range(1.0, 30.0, 0.5) var reach_height := 16.0
