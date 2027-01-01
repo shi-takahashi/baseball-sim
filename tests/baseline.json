@@ -1,0 +1,5328 @@
+{
+	"cases": {
+		"R001": {
+			"calculated": {
+				"ball_end": [
+					-55.785560607910156,
+					-194.54734802246094
+				],
+				"ball_end_s": 1.05,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 2,
+						"eta_s": 1.8040330069405692,
+						"receiver": "SecondBaseman",
+						"target": [
+							-6.0,
+							-259.0
+						]
+					},
+					{
+						"base": 1,
+						"eta_s": 0.8860854194277809,
+						"receiver": "FirstBaseman",
+						"target": [
+							122.0,
+							-132.0
+						]
+					}
+				],
+				"fielder": "Shortstop",
+				"landing_s": 0.0,
+				"moves": {
+					"Shortstop": {
+						"target": [
+							-55.785560607910156,
+							-194.54734802246094
+						],
+						"travel_s": 0.8664728800455729
+					}
+				},
+				"natural_stop_s": 2.6666666666666665,
+				"throws": [
+					{
+						"base": 2,
+						"eta_s": 2.2578174918038507,
+						"force": true,
+						"origin": [
+							-55.785560607910156,
+							-194.54734802246094
+						],
+						"receiver": "SecondBaseman",
+						"sender": "Shortstop",
+						"target": [
+							-6.0,
+							-259.0
+						],
+						"travel_s": 0.38781749180385044
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 16.0,
+				"initial_speed": 240.0,
+				"launch_deg": 0.0,
+				"lead_speed": 1.0,
+				"start_base": 1,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 63,
+				"batter_first": 212,
+				"covers": {
+					"FirstBaseman": 53,
+					"SecondBaseman": 108
+				},
+				"result_shown": 212,
+				"throws": [
+					{
+						"arrival": 137,
+						"release": 113
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "SAFE"
+				},
+				"display": "二塁アウト・打者セーフ",
+				"holders": [
+					"SecondBaseman"
+				],
+				"lead": {
+					"arrival_estimate_s": 3.0,
+					"destination": 2,
+					"state": "OUT"
+				},
+				"occupied": {
+					"1": "Batter"
+				},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"R002": {
+			"calculated": {
+				"ball_end": [
+					-25.307052612304688,
+					-482.8872985839844
+				],
+				"ball_end_s": 1.9000000000000001,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 3,
+						"eta_s": 0.8809523809523809,
+						"receiver": "ThirdBaseman",
+						"target": [
+							-134.0,
+							-132.0
+						]
+					}
+				],
+				"fielder": "CenterFielder",
+				"landing_s": 0.0,
+				"moves": {
+					"CenterFielder": {
+						"target": [
+							-25.307052612304688,
+							-482.8872985839844
+						],
+						"travel_s": 1.707752409435454
+					},
+					"SecondBaseman": {
+						"target": [
+							38.08428955078125,
+							-232.54119873046875
+						],
+						"travel_s": 0.62
+					},
+					"Shortstop": {
+						"target": [
+							-38.044498443603516,
+							-235.142333984375
+						],
+						"travel_s": 0.63
+					}
+				},
+				"natural_stop_s": 3.7777777777777777,
+				"throws": [
+					{
+						"base": 3,
+						"eta_s": 4.46922122047061,
+						"force": false,
+						"origin": [
+							-25.307052612304688,
+							-482.8872985839844
+						],
+						"receiver": "ThirdBaseman",
+						"sender": "CenterFielder",
+						"target": [
+							-134.0,
+							-132.0
+						],
+						"travel_s": 1.7492212204706101
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 3.0,
+				"initial_speed": 340.0,
+				"launch_deg": 0.0,
+				"lead_speed": 1.0,
+				"start_base": 1,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 115,
+				"batter_first": 212,
+				"covers": {
+					"ThirdBaseman": 52
+				},
+				"lead_settled": 180,
+				"result_shown": 270,
+				"throws": [
+					{
+						"arrival": 270,
+						"release": 165
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "SAFE"
+				},
+				"display": "単打・二塁へ",
+				"holders": [
+					"ThirdBaseman"
+				],
+				"lead": {
+					"arrival_estimate_s": 3.0,
+					"destination": 2,
+					"state": "SAFE"
+				},
+				"occupied": {
+					"1": "Batter",
+					"2": "BaseRunner"
+				},
+				"outs": 0,
+				"runs": 0
+			}
+		},
+		"R003": {
+			"calculated": {
+				"ball_end": [
+					149.16030883789063,
+					-598.2493896484375
+				],
+				"ball_end_s": 3.8926166062127976,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 2,
+						"eta_s": 1.8040330069405692,
+						"receiver": "Shortstop",
+						"target": [
+							6.0,
+							-259.0
+						]
+					}
+				],
+				"fielder": "CenterFielder",
+				"landing_s": 1.2392636908987344,
+				"moves": {
+					"CenterFielder": {
+						"target": [
+							149.16030883789063,
+							-598.2493896484375
+						],
+						"travel_s": 3.7326166062127974
+					}
+				},
+				"natural_stop_s": 3.3194577148787694,
+				"throws": [
+					{
+						"base": 2,
+						"eta_s": 6.466039079938616,
+						"force": true,
+						"origin": [
+							149.16030883789063,
+							-598.2493896484375
+						],
+						"receiver": "Shortstop",
+						"sender": "CenterFielder",
+						"target": [
+							6.0,
+							-259.0
+						],
+						"travel_s": 1.7534224737258184
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": -14.0,
+				"initial_speed": 348.0,
+				"launch_deg": 12.0,
+				"lead_speed": 1.0,
+				"start_base": 1,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 234,
+				"batter_first": 212,
+				"covers": {
+					"Shortstop": 108
+				},
+				"lead_settled": 361,
+				"result_shown": 390,
+				"throws": [
+					{
+						"arrival": 390,
+						"release": 284
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "SAFE"
+				},
+				"display": "単打・三塁へ",
+				"holders": [
+					"Shortstop"
+				],
+				"lead": {
+					"arrival_estimate_s": 6.0,
+					"destination": 3,
+					"state": "SAFE"
+				},
+				"occupied": {
+					"1": "Batter",
+					"3": "BaseRunner"
+				},
+				"outs": 0,
+				"runs": 0
+			}
+		},
+		"R004": {
+			"calculated": {
+				"ball_end": [
+					-25.307052612304688,
+					-482.8872985839844
+				],
+				"ball_end_s": 1.9000000000000001,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 4,
+						"eta_s": 0.6641107286725726,
+						"receiver": "Catcher",
+						"target": [
+							-7.0,
+							5.0
+						]
+					}
+				],
+				"fielder": "CenterFielder",
+				"landing_s": 0.0,
+				"moves": {
+					"CenterFielder": {
+						"target": [
+							-25.307052612304688,
+							-482.8872985839844
+						],
+						"travel_s": 1.707752409435454
+					},
+					"SecondBaseman": {
+						"target": [
+							38.08428955078125,
+							-232.54119873046875
+						],
+						"travel_s": 0.62
+					},
+					"Shortstop": {
+						"target": [
+							-38.044498443603516,
+							-235.142333984375
+						],
+						"travel_s": 0.63
+					},
+					"ThirdBaseman": {
+						"target": [
+							-103.49913024902344,
+							-170.8636474609375
+						],
+						"travel_s": 0.44999999999999996
+					}
+				},
+				"natural_stop_s": 3.7777777777777777,
+				"throws": [
+					{
+						"base": 4,
+						"eta_s": 5.0449078659784226,
+						"force": false,
+						"origin": [
+							-25.307052612304688,
+							-482.8872985839844
+						],
+						"receiver": "Catcher",
+						"sender": "CenterFielder",
+						"target": [
+							-7.0,
+							5.0
+						],
+						"travel_s": 2.324907865978423
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 3.0,
+				"initial_speed": 340.0,
+				"launch_deg": 0.0,
+				"lead_speed": 1.0,
+				"start_base": 2,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 115,
+				"batter_first": 212,
+				"covers": {
+					"Catcher": 39
+				},
+				"lead_settled": 180,
+				"result_shown": 305,
+				"throws": [
+					{
+						"arrival": 305,
+						"release": 165
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "SAFE"
+				},
+				"display": "単打・三塁へ",
+				"holders": [
+					"Catcher"
+				],
+				"lead": {
+					"arrival_estimate_s": 3.0,
+					"destination": 3,
+					"state": "SAFE"
+				},
+				"occupied": {
+					"1": "Batter",
+					"3": "BaseRunner"
+				},
+				"outs": 0,
+				"runs": 0
+			}
+		},
+		"R005": {
+			"calculated": {
+				"ball_end": [
+					-149.16030883789063,
+					-598.2493896484375
+				],
+				"ball_end_s": 3.8926166062127976,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 2,
+						"eta_s": 1.8040330069405692,
+						"receiver": "SecondBaseman",
+						"target": [
+							-6.0,
+							-259.0
+						]
+					}
+				],
+				"fielder": "CenterFielder",
+				"landing_s": 1.2392636908987344,
+				"moves": {
+					"CenterFielder": {
+						"target": [
+							-149.16030883789063,
+							-598.2493896484375
+						],
+						"travel_s": 3.7326166062127974
+					}
+				},
+				"natural_stop_s": 3.3194577148787694,
+				"throws": [
+					{
+						"base": 2,
+						"eta_s": 6.466039079938616,
+						"force": false,
+						"origin": [
+							-149.16030883789063,
+							-598.2493896484375
+						],
+						"receiver": "SecondBaseman",
+						"sender": "CenterFielder",
+						"target": [
+							-6.0,
+							-259.0
+						],
+						"travel_s": 1.7534224737258184
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 14.0,
+				"initial_speed": 348.0,
+				"launch_deg": 12.0,
+				"lead_speed": 1.0,
+				"start_base": 2,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 234,
+				"batter_first": 212,
+				"covers": {
+					"SecondBaseman": 108
+				},
+				"lead_settled": 361,
+				"result_shown": 390,
+				"throws": [
+					{
+						"arrival": 390,
+						"release": 284
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "SAFE"
+				},
+				"display": "単打・1点",
+				"holders": [
+					"SecondBaseman"
+				],
+				"lead": {
+					"arrival_estimate_s": 6.0,
+					"destination": 4,
+					"state": "SCORED"
+				},
+				"occupied": {
+					"1": "Batter"
+				},
+				"outs": 0,
+				"runs": 1
+			}
+		},
+		"R006": {
+			"calculated": {
+				"ball_end": [
+					0.0,
+					-531.5774536132813
+				],
+				"ball_end_s": 4.55,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": true,
+				"covers": [],
+				"fielder": "CenterFielder",
+				"landing_s": 4.601483531060268,
+				"moves": {
+					"CenterFielder": {
+						"target": [
+							0.0,
+							-531.5774536132813
+						],
+						"travel_s": 0.4386320568266369
+					}
+				},
+				"natural_stop_s": 5.315445912211255,
+				"throws": []
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 0.0,
+				"initial_speed": 329.0,
+				"launch_deg": 69.19999694824219,
+				"lead_speed": 1.0,
+				"start_base": 1,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 274,
+				"batter_first": 212,
+				"covers": {},
+				"lead_settled": 327,
+				"result_shown": 327,
+				"throws": []
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": -1.0,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "アウト・帰塁",
+				"holders": [
+					"CenterFielder"
+				],
+				"lead": {
+					"arrival_estimate_s": 5.449999999999999,
+					"destination": 1,
+					"state": "SAFE"
+				},
+				"occupied": {
+					"1": "BaseRunner"
+				},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"R007": {
+			"calculated": {
+				"ball_end": [
+					-149.11619567871094,
+					-598.0723266601563
+				],
+				"ball_end_s": 3.8903216116768973,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 2,
+						"eta_s": 1.8040330069405692,
+						"receiver": "SecondBaseman",
+						"target": [
+							-6.0,
+							-259.0
+						]
+					}
+				],
+				"fielder": "CenterFielder",
+				"landing_s": 2.251067684130564,
+				"moves": {
+					"CenterFielder": {
+						"target": [
+							-149.11619567871094,
+							-598.0723266601563
+						],
+						"travel_s": 3.730321611676897
+					}
+				},
+				"natural_stop_s": 3.6762596227427604,
+				"throws": [
+					{
+						"base": 2,
+						"eta_s": 6.462885524204799,
+						"force": true,
+						"origin": [
+							-149.11619567871094,
+							-598.0723266601563
+						],
+						"receiver": "SecondBaseman",
+						"sender": "CenterFielder",
+						"target": [
+							-6.0,
+							-259.0
+						],
+						"travel_s": 1.7525639125279018
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 14.0,
+				"initial_speed": 275.0,
+				"launch_deg": 32.0,
+				"lead_speed": 1.0,
+				"start_base": 1,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 234,
+				"batter_first": 212,
+				"covers": {
+					"SecondBaseman": 108
+				},
+				"lead_settled": 361,
+				"result_shown": 390,
+				"throws": [
+					{
+						"arrival": 390,
+						"release": 284
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "SAFE"
+				},
+				"display": "単打・三塁へ",
+				"holders": [
+					"SecondBaseman"
+				],
+				"lead": {
+					"arrival_estimate_s": 6.0,
+					"destination": 3,
+					"state": "SAFE"
+				},
+				"occupied": {
+					"1": "Batter",
+					"3": "BaseRunner"
+				},
+				"outs": 0,
+				"runs": 0
+			}
+		},
+		"R008": {
+			"calculated": {
+				"ball_end": [
+					-138.27857971191406,
+					-516.0626220703125
+				],
+				"ball_end_s": 3.24,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": true,
+				"covers": [],
+				"fielder": "LeftFielder",
+				"landing_s": 3.30463123702596,
+				"moves": {
+					"LeftFielder": {
+						"target": [
+							-138.27857971191406,
+							-516.0626220703125
+						],
+						"travel_s": 3.033382052466983
+					}
+				},
+				"natural_stop_s": 4.312337196769883,
+				"throws": []
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 15.0,
+				"initial_speed": 274.0,
+				"launch_deg": 53.0,
+				"lead_speed": 1.0,
+				"start_base": 1,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 195,
+				"covers": {},
+				"lead_settled": 248,
+				"result_shown": 248,
+				"throws": []
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": -1.0,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "アウト・帰塁",
+				"holders": [
+					"LeftFielder"
+				],
+				"lead": {
+					"arrival_estimate_s": 4.140000000000001,
+					"destination": 1,
+					"state": "SAFE"
+				},
+				"occupied": {
+					"1": "BaseRunner"
+				},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"R009": {
+			"calculated": {
+				"ball_end": [
+					-163.49005126953125,
+					-610.1531372070313
+				],
+				"ball_end_s": 4.25,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 3,
+						"eta_s": 0.8809523809523809,
+						"receiver": "ThirdBaseman",
+						"target": [
+							-134.0,
+							-132.0
+						]
+					}
+				],
+				"fielder": "LeftFielder",
+				"landing_s": 3.420815936344454,
+				"moves": {
+					"LeftFielder": {
+						"target": [
+							-163.49005126953125,
+							-610.1531372070313
+						],
+						"travel_s": 4.085502261207218
+					}
+				},
+				"natural_stop_s": 4.465299434811794,
+				"throws": [
+					{
+						"base": 3,
+						"eta_s": 7.351246076311384,
+						"force": false,
+						"origin": [
+							-163.49005126953125,
+							-610.1531372070313
+						],
+						"receiver": "ThirdBaseman",
+						"sender": "LeftFielder",
+						"target": [
+							-134.0,
+							-132.0
+						],
+						"travel_s": 2.2812460763113838
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 15.0,
+				"initial_speed": 284.0,
+				"launch_deg": 53.0,
+				"lead_speed": 1.0,
+				"start_base": 1,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 256,
+				"batter_first": 212,
+				"covers": {
+					"ThirdBaseman": 52
+				},
+				"lead_settled": 332,
+				"result_shown": 443,
+				"throws": [
+					{
+						"arrival": 443,
+						"release": 306
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "SAFE"
+				},
+				"display": "単打・二塁へ",
+				"holders": [
+					"ThirdBaseman"
+				],
+				"lead": {
+					"arrival_estimate_s": 5.520815936344454,
+					"destination": 2,
+					"state": "SAFE"
+				},
+				"occupied": {
+					"1": "Batter",
+					"2": "BaseRunner"
+				},
+				"outs": 0,
+				"runs": 0
+			}
+		},
+		"R010": {
+			"calculated": {
+				"ball_end": [
+					-149.16030883789063,
+					-598.2493896484375
+				],
+				"ball_end_s": 3.8926166062127976,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 2,
+						"eta_s": 1.8040330069405692,
+						"receiver": "SecondBaseman",
+						"target": [
+							-6.0,
+							-259.0
+						]
+					}
+				],
+				"fielder": "CenterFielder",
+				"landing_s": 1.2392636908987344,
+				"moves": {
+					"CenterFielder": {
+						"target": [
+							-149.16030883789063,
+							-598.2493896484375
+						],
+						"travel_s": 3.7326166062127974
+					}
+				},
+				"natural_stop_s": 3.3194577148787694,
+				"throws": [
+					{
+						"base": 2,
+						"eta_s": 6.466039079938616,
+						"force": true,
+						"origin": [
+							-149.16030883789063,
+							-598.2493896484375
+						],
+						"receiver": "SecondBaseman",
+						"sender": "CenterFielder",
+						"target": [
+							-6.0,
+							-259.0
+						],
+						"travel_s": 1.7534224737258184
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 14.0,
+				"initial_speed": 348.0,
+				"launch_deg": 12.0,
+				"lead_speed": 1.0,
+				"start_base": 1,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 234,
+				"batter_first": 212,
+				"covers": {
+					"SecondBaseman": 108
+				},
+				"lead_settled": 361,
+				"result_shown": 390,
+				"throws": [
+					{
+						"arrival": 390,
+						"release": 284
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "SAFE"
+				},
+				"display": "単打・三塁へ",
+				"holders": [
+					"SecondBaseman"
+				],
+				"lead": {
+					"arrival_estimate_s": 6.0,
+					"destination": 3,
+					"state": "SAFE"
+				},
+				"occupied": {
+					"1": "Batter",
+					"3": "BaseRunner"
+				},
+				"outs": 0,
+				"runs": 0
+			}
+		},
+		"R011": {
+			"calculated": {
+				"ball_end": [
+					-55.785560607910156,
+					-194.54734802246094
+				],
+				"ball_end_s": 1.05,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 1,
+						"eta_s": 0.8860854194277809,
+						"receiver": "FirstBaseman",
+						"target": [
+							122.0,
+							-132.0
+						]
+					}
+				],
+				"fielder": "Shortstop",
+				"landing_s": 0.0,
+				"moves": {
+					"Shortstop": {
+						"target": [
+							-55.785560607910156,
+							-194.54734802246094
+						],
+						"travel_s": 0.8664728800455729
+					}
+				},
+				"natural_stop_s": 2.6666666666666665,
+				"throws": [
+					{
+						"base": 1,
+						"eta_s": 2.7674627540225076,
+						"force": true,
+						"origin": [
+							-55.785560607910156,
+							-194.54734802246094
+						],
+						"receiver": "FirstBaseman",
+						"sender": "Shortstop",
+						"target": [
+							122.0,
+							-132.0
+						],
+						"travel_s": 0.8974627540225074
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 16.0,
+				"initial_speed": 240.0,
+				"launch_deg": 0.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 63,
+				"covers": {
+					"FirstBaseman": 53
+				},
+				"result_shown": 191,
+				"throws": [
+					{
+						"arrival": 167,
+						"release": 113
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "アウト",
+				"holders": [
+					"FirstBaseman"
+				],
+				"lead": null,
+				"occupied": {},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"R012": {
+			"calculated": {
+				"ball_end": [
+					-55.785560607910156,
+					-194.54734802246094
+				],
+				"ball_end_s": 1.05,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 2,
+						"eta_s": 1.8040330069405692,
+						"receiver": "SecondBaseman",
+						"target": [
+							-6.0,
+							-259.0
+						]
+					},
+					{
+						"base": 1,
+						"eta_s": 0.8860854194277809,
+						"receiver": "FirstBaseman",
+						"target": [
+							122.0,
+							-132.0
+						]
+					}
+				],
+				"fielder": "Shortstop",
+				"landing_s": 0.0,
+				"moves": {
+					"Shortstop": {
+						"target": [
+							-55.785560607910156,
+							-194.54734802246094
+						],
+						"travel_s": 0.8664728800455729
+					}
+				},
+				"natural_stop_s": 2.6666666666666665,
+				"throws": [
+					{
+						"base": 2,
+						"eta_s": 2.2578174918038507,
+						"force": true,
+						"origin": [
+							-55.785560607910156,
+							-194.54734802246094
+						],
+						"receiver": "SecondBaseman",
+						"sender": "Shortstop",
+						"target": [
+							-6.0,
+							-259.0
+						],
+						"travel_s": 0.38781749180385044
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 16.0,
+				"initial_speed": 240.0,
+				"launch_deg": 0.0,
+				"lead_speed": 1.0,
+				"start_base": 1,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 63,
+				"batter_first": 212,
+				"covers": {
+					"FirstBaseman": 53,
+					"SecondBaseman": 108
+				},
+				"result_shown": 212,
+				"throws": [
+					{
+						"arrival": 137,
+						"release": 113
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "SAFE"
+				},
+				"display": "二塁アウト・打者セーフ",
+				"holders": [
+					"SecondBaseman"
+				],
+				"lead": {
+					"arrival_estimate_s": 3.0,
+					"destination": 2,
+					"state": "OUT"
+				},
+				"occupied": {
+					"1": "Batter"
+				},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"R013": {
+			"calculated": {
+				"ball_end": [
+					55.785560607910156,
+					-194.54734802246094
+				],
+				"ball_end_s": 1.05,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 2,
+						"eta_s": 1.8040330069405692,
+						"receiver": "Shortstop",
+						"target": [
+							6.0,
+							-259.0
+						]
+					},
+					{
+						"base": 1,
+						"eta_s": 0.8860854194277809,
+						"receiver": "FirstBaseman",
+						"target": [
+							122.0,
+							-132.0
+						]
+					}
+				],
+				"fielder": "SecondBaseman",
+				"landing_s": 0.0,
+				"moves": {
+					"SecondBaseman": {
+						"target": [
+							55.785560607910156,
+							-194.54734802246094
+						],
+						"travel_s": 0.8664728800455729
+					}
+				},
+				"natural_stop_s": 2.6666666666666665,
+				"throws": [
+					{
+						"base": 2,
+						"eta_s": 2.2578174918038507,
+						"force": true,
+						"origin": [
+							55.785560607910156,
+							-194.54734802246094
+						],
+						"receiver": "Shortstop",
+						"sender": "SecondBaseman",
+						"target": [
+							6.0,
+							-259.0
+						],
+						"travel_s": 0.38781749180385044
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": -16.0,
+				"initial_speed": 240.0,
+				"launch_deg": 0.0,
+				"lead_speed": 1.0,
+				"start_base": 1,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 63,
+				"batter_first": 212,
+				"covers": {
+					"FirstBaseman": 53,
+					"Shortstop": 108
+				},
+				"result_shown": 212,
+				"throws": [
+					{
+						"arrival": 137,
+						"release": 113
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "SAFE"
+				},
+				"display": "二塁アウト・打者セーフ",
+				"holders": [
+					"Shortstop"
+				],
+				"lead": {
+					"arrival_estimate_s": 3.0,
+					"destination": 2,
+					"state": "OUT"
+				},
+				"occupied": {
+					"1": "Batter"
+				},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"R014": {
+			"calculated": {
+				"ball_end": [
+					-25.307052612304688,
+					-482.8872985839844
+				],
+				"ball_end_s": 1.9000000000000001,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 3,
+						"eta_s": 0.8809523809523809,
+						"receiver": "ThirdBaseman",
+						"target": [
+							-134.0,
+							-132.0
+						]
+					}
+				],
+				"fielder": "CenterFielder",
+				"landing_s": 0.0,
+				"moves": {
+					"CenterFielder": {
+						"target": [
+							-25.307052612304688,
+							-482.8872985839844
+						],
+						"travel_s": 1.707752409435454
+					},
+					"SecondBaseman": {
+						"target": [
+							38.08428955078125,
+							-232.54119873046875
+						],
+						"travel_s": 0.62
+					},
+					"Shortstop": {
+						"target": [
+							-38.044498443603516,
+							-235.142333984375
+						],
+						"travel_s": 0.63
+					}
+				},
+				"natural_stop_s": 3.7777777777777777,
+				"throws": [
+					{
+						"base": 3,
+						"eta_s": 4.46922122047061,
+						"force": false,
+						"origin": [
+							-25.307052612304688,
+							-482.8872985839844
+						],
+						"receiver": "ThirdBaseman",
+						"sender": "CenterFielder",
+						"target": [
+							-134.0,
+							-132.0
+						],
+						"travel_s": 1.7492212204706101
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 3.0,
+				"initial_speed": 340.0,
+				"launch_deg": 0.0,
+				"lead_speed": 1.0,
+				"start_base": 1,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 115,
+				"batter_first": 212,
+				"covers": {
+					"ThirdBaseman": 52
+				},
+				"lead_settled": 180,
+				"result_shown": 270,
+				"throws": [
+					{
+						"arrival": 270,
+						"release": 165
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "SAFE"
+				},
+				"display": "単打・二塁へ",
+				"holders": [
+					"ThirdBaseman"
+				],
+				"lead": {
+					"arrival_estimate_s": 3.0,
+					"destination": 2,
+					"state": "SAFE"
+				},
+				"occupied": {
+					"1": "Batter",
+					"2": "BaseRunner"
+				},
+				"outs": 0,
+				"runs": 0
+			}
+		},
+		"R015": {
+			"calculated": {
+				"ball_end": [
+					-221.7378692626953,
+					-400.0257568359375
+				],
+				"ball_end_s": 1.9100000000000001,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 4,
+						"eta_s": 0.6641107286725726,
+						"receiver": "Catcher",
+						"target": [
+							-7.0,
+							5.0
+						]
+					}
+				],
+				"fielder": "LeftFielder",
+				"landing_s": 1.357431362189045,
+				"moves": {
+					"LeftFielder": {
+						"target": [
+							-221.7378692626953,
+							-400.0257568359375
+						],
+						"travel_s": 1.737935565766834
+					}
+				},
+				"natural_stop_s": 3.090372612460312,
+				"throws": [
+					{
+						"base": 4,
+						"eta_s": 4.913000837053572,
+						"force": false,
+						"origin": [
+							-221.7378692626953,
+							-400.0257568359375
+						],
+						"receiver": "Catcher",
+						"sender": "LeftFielder",
+						"target": [
+							-7.0,
+							5.0
+						],
+						"travel_s": 2.1830008370535716
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 29.0,
+				"initial_speed": 295.0,
+				"launch_deg": 16.0,
+				"lead_speed": 1.0,
+				"start_base": 2,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 115,
+				"batter_first": 212,
+				"covers": {
+					"Catcher": 39
+				},
+				"lead_settled": 181,
+				"result_shown": 296,
+				"throws": [
+					{
+						"arrival": 296,
+						"release": 165
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "SAFE"
+				},
+				"display": "単打・三塁へ",
+				"holders": [
+					"Catcher"
+				],
+				"lead": {
+					"arrival_estimate_s": 3.0,
+					"destination": 3,
+					"state": "SAFE"
+				},
+				"occupied": {
+					"1": "Batter",
+					"3": "BaseRunner"
+				},
+				"outs": 0,
+				"runs": 0
+			}
+		},
+		"R016": {
+			"calculated": {
+				"ball_end": [
+					46.276065826416016,
+					-161.38381958007813
+				],
+				"ball_end_s": 1.85,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 1,
+						"eta_s": 0.8860854194277809,
+						"receiver": "FirstBaseman",
+						"target": [
+							122.0,
+							-132.0
+						]
+					}
+				],
+				"fielder": "SecondBaseman",
+				"landing_s": 0.0,
+				"moves": {
+					"SecondBaseman": {
+						"target": [
+							46.276065826416016,
+							-161.38381958007813
+						],
+						"travel_s": 1.6873408726283483
+					}
+				},
+				"natural_stop_s": 1.9333333333333333,
+				"throws": [
+					{
+						"base": 1,
+						"eta_s": 3.0567863972981772,
+						"force": true,
+						"origin": [
+							46.276065826416016,
+							-161.38381958007813
+						],
+						"receiver": "FirstBaseman",
+						"sender": "SecondBaseman",
+						"target": [
+							122.0,
+							-132.0
+						],
+						"travel_s": 0.3867863972981771
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": -16.0,
+				"initial_speed": 174.0,
+				"launch_deg": 0.0,
+				"lead_speed": 1.0,
+				"start_base": 1,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 112,
+				"covers": {
+					"FirstBaseman": 53
+				},
+				"lead_settled": 180,
+				"result_shown": 210,
+				"throws": [
+					{
+						"arrival": 186,
+						"release": 162
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "アウト・二塁へ",
+				"holders": [
+					"FirstBaseman"
+				],
+				"lead": {
+					"arrival_estimate_s": 3.0,
+					"destination": 2,
+					"state": "SAFE"
+				},
+				"occupied": {
+					"2": "BaseRunner"
+				},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"R017": {
+			"calculated": {
+				"ball_end": [
+					-59.17589569091797,
+					-206.37086486816406
+				],
+				"ball_end_s": 0.75,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 2,
+						"eta_s": 1.8040330069405692,
+						"receiver": "SecondBaseman",
+						"target": [
+							-6.0,
+							-259.0
+						]
+					},
+					{
+						"base": 1,
+						"eta_s": 0.8860854194277809,
+						"receiver": "FirstBaseman",
+						"target": [
+							122.0,
+							-132.0
+						]
+					}
+				],
+				"fielder": "Shortstop",
+				"landing_s": 0.0,
+				"moves": {
+					"Shortstop": {
+						"target": [
+							-59.17589569091797,
+							-206.37086486816406
+						],
+						"travel_s": 0.5742035820370629
+					}
+				},
+				"natural_stop_s": 3.5555555555555554,
+				"throws": [
+					{
+						"base": 2,
+						"eta_s": 1.9262688191731772,
+						"force": true,
+						"origin": [
+							-59.17589569091797,
+							-206.37086486816406
+						],
+						"receiver": "SecondBaseman",
+						"sender": "Shortstop",
+						"target": [
+							-6.0,
+							-259.0
+						],
+						"travel_s": 0.3562688191731771
+					},
+					{
+						"base": 1,
+						"eta_s": 3.2649050757998515,
+						"force": true,
+						"origin": [
+							-6.0,
+							-259.0
+						],
+						"receiver": "FirstBaseman",
+						"sender": "SecondBaseman",
+						"target": [
+							122.0,
+							-132.0
+						],
+						"travel_s": 0.8586362566266741
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 16.0,
+				"initial_speed": 320.0,
+				"launch_deg": 0.0,
+				"lead_speed": 1.0,
+				"start_base": 1,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 45,
+				"covers": {
+					"FirstBaseman": 53,
+					"SecondBaseman": 108
+				},
+				"result_shown": 222,
+				"throws": [
+					{
+						"arrival": 117,
+						"release": 95
+					},
+					{
+						"arrival": 198,
+						"release": 146
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "併殺",
+				"holders": [
+					"FirstBaseman"
+				],
+				"lead": {
+					"arrival_estimate_s": 3.0,
+					"destination": 2,
+					"state": "OUT"
+				},
+				"occupied": {},
+				"outs": 2,
+				"runs": 0
+			}
+		},
+		"R018": {
+			"calculated": {
+				"ball_end": [
+					59.17589569091797,
+					-206.37086486816406
+				],
+				"ball_end_s": 0.75,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 2,
+						"eta_s": 1.8040330069405692,
+						"receiver": "Shortstop",
+						"target": [
+							6.0,
+							-259.0
+						]
+					},
+					{
+						"base": 1,
+						"eta_s": 0.8860854194277809,
+						"receiver": "FirstBaseman",
+						"target": [
+							122.0,
+							-132.0
+						]
+					}
+				],
+				"fielder": "SecondBaseman",
+				"landing_s": 0.0,
+				"moves": {
+					"SecondBaseman": {
+						"target": [
+							59.17589569091797,
+							-206.37086486816406
+						],
+						"travel_s": 0.5742035820370629
+					}
+				},
+				"natural_stop_s": 3.5555555555555554,
+				"throws": [
+					{
+						"base": 2,
+						"eta_s": 1.9262688191731772,
+						"force": true,
+						"origin": [
+							59.17589569091797,
+							-206.37086486816406
+						],
+						"receiver": "Shortstop",
+						"sender": "SecondBaseman",
+						"target": [
+							6.0,
+							-259.0
+						],
+						"travel_s": 0.3562688191731771
+					},
+					{
+						"base": 1,
+						"eta_s": 3.225330316452753,
+						"force": true,
+						"origin": [
+							6.0,
+							-259.0
+						],
+						"receiver": "FirstBaseman",
+						"sender": "Shortstop",
+						"target": [
+							122.0,
+							-132.0
+						],
+						"travel_s": 0.8190614972795759
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": -16.0,
+				"initial_speed": 320.0,
+				"launch_deg": 0.0,
+				"lead_speed": 1.0,
+				"start_base": 1,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 45,
+				"covers": {
+					"FirstBaseman": 53,
+					"Shortstop": 108
+				},
+				"result_shown": 220,
+				"throws": [
+					{
+						"arrival": 117,
+						"release": 95
+					},
+					{
+						"arrival": 196,
+						"release": 146
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "併殺",
+				"holders": [
+					"FirstBaseman"
+				],
+				"lead": {
+					"arrival_estimate_s": 3.0,
+					"destination": 2,
+					"state": "OUT"
+				},
+				"occupied": {},
+				"outs": 2,
+				"runs": 0
+			}
+		},
+		"R019": {
+			"calculated": {
+				"ball_end": [
+					-105.2885971069336,
+					-168.49697875976563
+				],
+				"ball_end_s": 0.56,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 2,
+						"eta_s": 1.8040330069405692,
+						"receiver": "SecondBaseman",
+						"target": [
+							-6.0,
+							-259.0
+						]
+					},
+					{
+						"base": 1,
+						"eta_s": 0.8860854194277809,
+						"receiver": "FirstBaseman",
+						"target": [
+							122.0,
+							-132.0
+						]
+					}
+				],
+				"fielder": "ThirdBaseman",
+				"landing_s": 0.0,
+				"moves": {
+					"ThirdBaseman": {
+						"target": [
+							-105.2885971069336,
+							-168.49697875976563
+						],
+						"travel_s": 0.39948372613816036
+					}
+				},
+				"natural_stop_s": 4.222222222222222,
+				"throws": [
+					{
+						"base": 2,
+						"eta_s": 2.0197459484281994,
+						"force": true,
+						"origin": [
+							-105.2885971069336,
+							-168.49697875976563
+						],
+						"receiver": "SecondBaseman",
+						"sender": "ThirdBaseman",
+						"target": [
+							-6.0,
+							-259.0
+						],
+						"travel_s": 0.6397459484281994
+					},
+					{
+						"base": 1,
+						"eta_s": 3.3583822050548733,
+						"force": true,
+						"origin": [
+							-6.0,
+							-259.0
+						],
+						"receiver": "FirstBaseman",
+						"sender": "SecondBaseman",
+						"target": [
+							122.0,
+							-132.0
+						],
+						"travel_s": 0.8586362566266741
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 32.0,
+				"initial_speed": 380.0,
+				"launch_deg": 0.0,
+				"lead_speed": 1.0,
+				"start_base": 1,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 34,
+				"covers": {
+					"FirstBaseman": 53,
+					"SecondBaseman": 108
+				},
+				"result_shown": 228,
+				"throws": [
+					{
+						"arrival": 123,
+						"release": 84
+					},
+					{
+						"arrival": 204,
+						"release": 152
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "併殺",
+				"holders": [
+					"FirstBaseman"
+				],
+				"lead": {
+					"arrival_estimate_s": 3.0,
+					"destination": 2,
+					"state": "OUT"
+				},
+				"occupied": {},
+				"outs": 2,
+				"runs": 0
+			}
+		},
+		"R020": {
+			"calculated": {
+				"ball_end": [
+					103.53959655761719,
+					-165.697998046875
+				],
+				"ball_end_s": 0.55,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 2,
+						"eta_s": 1.8040330069405692,
+						"receiver": "Shortstop",
+						"target": [
+							6.0,
+							-259.0
+						]
+					},
+					{
+						"base": 1,
+						"eta_s": 1.6321219889322918,
+						"receiver": "PitcherCover",
+						"target": [
+							122.0,
+							-132.0
+						]
+					}
+				],
+				"fielder": "FirstFielder",
+				"landing_s": 0.0,
+				"moves": {
+					"FirstFielder": {
+						"target": [
+							103.53959655761719,
+							-165.697998046875
+						],
+						"travel_s": 0.35315752029418945
+					}
+				},
+				"natural_stop_s": 4.222222222222222,
+				"throws": [
+					{
+						"base": 2,
+						"eta_s": 2.012755490257627,
+						"force": true,
+						"origin": [
+							103.53959655761719,
+							-165.697998046875
+						],
+						"receiver": "Shortstop",
+						"sender": "FirstFielder",
+						"target": [
+							6.0,
+							-259.0
+						],
+						"travel_s": 0.6427554902576265
+					},
+					{
+						"base": 1,
+						"eta_s": 3.3118169875372026,
+						"force": true,
+						"origin": [
+							6.0,
+							-259.0
+						],
+						"receiver": "PitcherCover",
+						"sender": "Shortstop",
+						"target": [
+							122.0,
+							-132.0
+						],
+						"travel_s": 0.8190614972795759
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": -32.0,
+				"initial_speed": 380.0,
+				"launch_deg": 0.0,
+				"lead_speed": 1.0,
+				"start_base": 1,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 33,
+				"covers": {
+					"PitcherCover": 97,
+					"Shortstop": 108
+				},
+				"result_shown": 225,
+				"throws": [
+					{
+						"arrival": 122,
+						"release": 83
+					},
+					{
+						"arrival": 201,
+						"release": 151
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "併殺",
+				"holders": [
+					"PitcherCover"
+				],
+				"lead": {
+					"arrival_estimate_s": 3.0,
+					"destination": 2,
+					"state": "OUT"
+				},
+				"occupied": {},
+				"outs": 2,
+				"runs": 0
+			}
+		},
+		"R021": {
+			"calculated": {
+				"ball_end": [
+					-53.83803939819336,
+					-187.7555694580078
+				],
+				"ball_end_s": 1.22,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 2,
+						"eta_s": 1.8040330069405692,
+						"receiver": "SecondBaseman",
+						"target": [
+							-6.0,
+							-259.0
+						]
+					},
+					{
+						"base": 1,
+						"eta_s": 0.8860854194277809,
+						"receiver": "FirstBaseman",
+						"target": [
+							122.0,
+							-132.0
+						]
+					}
+				],
+				"fielder": "Shortstop",
+				"landing_s": 0.0,
+				"moves": {
+					"Shortstop": {
+						"target": [
+							-53.83803939819336,
+							-187.7555694580078
+						],
+						"travel_s": 1.034511475335984
+					}
+				},
+				"natural_stop_s": 2.388888888888889,
+				"throws": [
+					{
+						"base": 2,
+						"eta_s": 2.448643777029855,
+						"force": true,
+						"origin": [
+							-53.83803939819336,
+							-187.7555694580078
+						],
+						"receiver": "SecondBaseman",
+						"sender": "Shortstop",
+						"target": [
+							-6.0,
+							-259.0
+						],
+						"travel_s": 0.40864377702985494
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 16.0,
+				"initial_speed": 215.0,
+				"launch_deg": 0.0,
+				"lead_speed": 1.0,
+				"start_base": 1,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 74,
+				"batter_first": 212,
+				"covers": {
+					"FirstBaseman": 53,
+					"SecondBaseman": 108
+				},
+				"result_shown": 212,
+				"throws": [
+					{
+						"arrival": 149,
+						"release": 124
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "SAFE"
+				},
+				"display": "二塁アウト・打者セーフ",
+				"holders": [
+					"SecondBaseman"
+				],
+				"lead": {
+					"arrival_estimate_s": 3.0,
+					"destination": 2,
+					"state": "OUT"
+				},
+				"occupied": {
+					"1": "Batter"
+				},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"R022": {
+			"calculated": {
+				"ball_end": [
+					46.70454788208008,
+					-162.87811279296875
+				],
+				"ball_end_s": 1.82,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 1,
+						"eta_s": 0.8860854194277809,
+						"receiver": "FirstBaseman",
+						"target": [
+							122.0,
+							-132.0
+						]
+					}
+				],
+				"fielder": "SecondBaseman",
+				"landing_s": 0.0,
+				"moves": {
+					"SecondBaseman": {
+						"target": [
+							46.70454788208008,
+							-162.87811279296875
+						],
+						"travel_s": 1.6503419421968006
+					}
+				},
+				"natural_stop_s": 1.9444444444444444,
+				"throws": [
+					{
+						"base": 1,
+						"eta_s": 3.027528483072916,
+						"force": true,
+						"origin": [
+							46.70454788208008,
+							-162.87811279296875
+						],
+						"receiver": "FirstBaseman",
+						"sender": "SecondBaseman",
+						"target": [
+							122.0,
+							-132.0
+						],
+						"travel_s": 0.38752848307291665
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": -16.0,
+				"initial_speed": 175.0,
+				"launch_deg": 0.0,
+				"lead_speed": 1.0,
+				"start_base": 1,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 110,
+				"covers": {
+					"FirstBaseman": 53
+				},
+				"lead_settled": 180,
+				"result_shown": 208,
+				"throws": [
+					{
+						"arrival": 184,
+						"release": 160
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "アウト・二塁へ",
+				"holders": [
+					"FirstBaseman"
+				],
+				"lead": {
+					"arrival_estimate_s": 3.0,
+					"destination": 2,
+					"state": "SAFE"
+				},
+				"occupied": {
+					"2": "BaseRunner"
+				},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"S001": {
+			"calculated": {
+				"ball_end": [
+					-55.785560607910156,
+					-194.54734802246094
+				],
+				"ball_end_s": 1.05,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 1,
+						"eta_s": 0.8860854194277809,
+						"receiver": "FirstBaseman",
+						"target": [
+							122.0,
+							-132.0
+						]
+					}
+				],
+				"fielder": "Shortstop",
+				"landing_s": 0.0,
+				"moves": {
+					"Shortstop": {
+						"target": [
+							-55.785560607910156,
+							-194.54734802246094
+						],
+						"travel_s": 0.8664728800455729
+					}
+				},
+				"natural_stop_s": 2.6666666666666665,
+				"throws": [
+					{
+						"base": 1,
+						"eta_s": 2.7674627540225076,
+						"force": true,
+						"origin": [
+							-55.785560607910156,
+							-194.54734802246094
+						],
+						"receiver": "FirstBaseman",
+						"sender": "Shortstop",
+						"target": [
+							122.0,
+							-132.0
+						],
+						"travel_s": 0.8974627540225074
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 16.0,
+				"initial_speed": 240.0,
+				"launch_deg": 0.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 63,
+				"covers": {
+					"FirstBaseman": 53
+				},
+				"result_shown": 191,
+				"throws": [
+					{
+						"arrival": 167,
+						"release": 113
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "アウト",
+				"holders": [
+					"FirstBaseman"
+				],
+				"lead": null,
+				"occupied": {},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"S002": {
+			"calculated": {
+				"ball_end": [
+					-104.599609375,
+					-143.96902465820313
+				],
+				"ball_end_s": 0.89,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 1,
+						"eta_s": 0.8860854194277809,
+						"receiver": "FirstBaseman",
+						"target": [
+							122.0,
+							-132.0
+						]
+					}
+				],
+				"fielder": "ThirdBaseman",
+				"landing_s": 0.0,
+				"moves": {
+					"ThirdBaseman": {
+						"target": [
+							-104.599609375,
+							-143.96902465820313
+						],
+						"travel_s": 0.6872665314447313
+					}
+				},
+				"natural_stop_s": 2.666666497124566,
+				"throws": [
+					{
+						"base": 1,
+						"eta_s": 2.7905499848865327,
+						"force": true,
+						"origin": [
+							-104.599609375,
+							-143.96902465820313
+						],
+						"receiver": "FirstBaseman",
+						"sender": "ThirdBaseman",
+						"target": [
+							122.0,
+							-132.0
+						],
+						"travel_s": 1.0805499848865328
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 36.0,
+				"initial_speed": 240.0,
+				"launch_deg": 0.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 54,
+				"covers": {
+					"FirstBaseman": 53
+				},
+				"result_shown": 193,
+				"throws": [
+					{
+						"arrival": 169,
+						"release": 104
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "アウト",
+				"holders": [
+					"FirstBaseman"
+				],
+				"lead": null,
+				"occupied": {},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"S003": {
+			"calculated": {
+				"ball_end": [
+					-75.8651351928711,
+					-187.77281188964844
+				],
+				"ball_end_s": 1.23,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 1,
+						"eta_s": 0.8860854194277809,
+						"receiver": "FirstBaseman",
+						"target": [
+							122.0,
+							-132.0
+						]
+					}
+				],
+				"fielder": "Shortstop",
+				"landing_s": 0.0,
+				"moves": {
+					"Shortstop": {
+						"target": [
+							-75.8651351928711,
+							-187.77281188964844
+						],
+						"travel_s": 1.0443446749732608
+					}
+				},
+				"natural_stop_s": 2.444444613986545,
+				"throws": [
+					{
+						"base": 1,
+						"eta_s": 3.0289301554361976,
+						"force": true,
+						"origin": [
+							-75.8651351928711,
+							-187.77281188964844
+						],
+						"receiver": "FirstBaseman",
+						"sender": "Shortstop",
+						"target": [
+							122.0,
+							-132.0
+						],
+						"travel_s": 0.9789301554361979
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 22.0,
+				"initial_speed": 220.0,
+				"launch_deg": 0.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 74,
+				"covers": {
+					"FirstBaseman": 53
+				},
+				"result_shown": 207,
+				"throws": [
+					{
+						"arrival": 183,
+						"release": 124
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "アウト",
+				"holders": [
+					"FirstBaseman"
+				],
+				"lead": null,
+				"occupied": {},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"S004": {
+			"calculated": {
+				"ball_end": [
+					-85.74335479736328,
+					-161.25978088378906
+				],
+				"ball_end_s": 1.06,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 1,
+						"eta_s": 0.8860854194277809,
+						"receiver": "FirstBaseman",
+						"target": [
+							122.0,
+							-132.0
+						]
+					}
+				],
+				"fielder": "ThirdBaseman",
+				"landing_s": 0.0,
+				"moves": {
+					"ThirdBaseman": {
+						"target": [
+							-85.74335479736328,
+							-161.25978088378906
+						],
+						"travel_s": 0.8740055447533017
+					}
+				},
+				"natural_stop_s": 2.4444444444444446,
+				"throws": [
+					{
+						"base": 1,
+						"eta_s": 2.8790179879324778,
+						"force": true,
+						"origin": [
+							-85.74335479736328,
+							-161.25978088378906
+						],
+						"receiver": "FirstBaseman",
+						"sender": "ThirdBaseman",
+						"target": [
+							122.0,
+							-132.0
+						],
+						"travel_s": 0.9990179879324776
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 28.0,
+				"initial_speed": 220.0,
+				"launch_deg": 0.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 64,
+				"covers": {
+					"FirstBaseman": 53
+				},
+				"result_shown": 198,
+				"throws": [
+					{
+						"arrival": 174,
+						"release": 114
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "アウト",
+				"holders": [
+					"FirstBaseman"
+				],
+				"lead": null,
+				"occupied": {},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"S005": {
+			"calculated": {
+				"ball_end": [
+					-199.7961883544922,
+					-428.4642639160156
+				],
+				"ball_end_s": 1.74,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 2,
+						"eta_s": 1.8040330069405692,
+						"receiver": "SecondBaseman",
+						"target": [
+							-6.0,
+							-259.0
+						]
+					}
+				],
+				"fielder": "LeftFielder",
+				"landing_s": 0.0,
+				"moves": {
+					"LeftFielder": {
+						"target": [
+							-199.7961883544922,
+							-428.4642639160156
+						],
+						"travel_s": 1.5761689685639881
+					},
+					"Shortstop": {
+						"target": [
+							-88.81279754638672,
+							-223.61959838867188
+						],
+						"travel_s": 0.61
+					},
+					"ThirdBaseman": {
+						"target": [
+							-104.7275619506836,
+							-178.18923950195313
+						],
+						"travel_s": 0.49
+					}
+				},
+				"natural_stop_s": 3.888888888888889,
+				"throws": [
+					{
+						"base": 2,
+						"eta_s": 3.7859023030598955,
+						"force": false,
+						"origin": [
+							-199.7961883544922,
+							-428.4642639160156
+						],
+						"receiver": "SecondBaseman",
+						"sender": "LeftFielder",
+						"target": [
+							-6.0,
+							-259.0
+						],
+						"travel_s": 1.225902303059896
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 25.0,
+				"initial_speed": 350.0,
+				"launch_deg": 0.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 105,
+				"batter_first": 212,
+				"covers": {
+					"SecondBaseman": 108
+				},
+				"result_shown": 229,
+				"throws": [
+					{
+						"arrival": 229,
+						"release": 155
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "SAFE"
+				},
+				"display": "単打",
+				"holders": [
+					"SecondBaseman"
+				],
+				"lead": null,
+				"occupied": {
+					"1": "Batter"
+				},
+				"outs": 0,
+				"runs": 0
+			}
+		},
+		"S006": {
+			"calculated": {
+				"ball_end": [
+					-34.784423828125,
+					-197.27227783203125
+				],
+				"ball_end_s": 1.21,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 1,
+						"eta_s": 0.8860854194277809,
+						"receiver": "FirstBaseman",
+						"target": [
+							122.0,
+							-132.0
+						]
+					}
+				],
+				"fielder": "Shortstop",
+				"landing_s": 0.0,
+				"moves": {
+					"Shortstop": {
+						"target": [
+							-34.784423828125,
+							-197.27227783203125
+						],
+						"travel_s": 1.0445445832752047
+					}
+				},
+				"natural_stop_s": 2.444444613986545,
+				"throws": [
+					{
+						"base": 1,
+						"eta_s": 2.8387086268833706,
+						"force": true,
+						"origin": [
+							-34.784423828125,
+							-197.27227783203125
+						],
+						"receiver": "FirstBaseman",
+						"sender": "Shortstop",
+						"target": [
+							122.0,
+							-132.0
+						],
+						"travel_s": 0.8087086268833705
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 10.0,
+				"initial_speed": 220.0,
+				"launch_deg": 0.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 73,
+				"covers": {
+					"FirstBaseman": 53
+				},
+				"result_shown": 196,
+				"throws": [
+					{
+						"arrival": 172,
+						"release": 123
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "アウト",
+				"holders": [
+					"FirstBaseman"
+				],
+				"lead": null,
+				"occupied": {},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"S007": {
+			"calculated": {
+				"ball_end": [
+					-41.21350860595703,
+					-471.0726318359375
+				],
+				"ball_end_s": 2.2800000000000002,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 2,
+						"eta_s": 1.8040330069405692,
+						"receiver": "SecondBaseman",
+						"target": [
+							-6.0,
+							-259.0
+						]
+					}
+				],
+				"fielder": "CenterFielder",
+				"landing_s": 0.0,
+				"moves": {
+					"CenterFielder": {
+						"target": [
+							-41.21350860595703,
+							-471.0726318359375
+						],
+						"travel_s": 2.1199947538829984
+					},
+					"Shortstop": {
+						"target": [
+							-34.004127502441406,
+							-238.13719177246094
+						],
+						"travel_s": 0.74
+					},
+					"ThirdBaseman": {
+						"target": [
+							-100.04499816894531,
+							-172.68861389160156
+						],
+						"travel_s": 0.54
+					}
+				},
+				"natural_stop_s": 3.4444444444444446,
+				"throws": [
+					{
+						"base": 2,
+						"eta_s": 4.123696463448661,
+						"force": false,
+						"origin": [
+							-41.21350860595703,
+							-471.0726318359375
+						],
+						"receiver": "SecondBaseman",
+						"sender": "CenterFielder",
+						"target": [
+							-6.0,
+							-259.0
+						],
+						"travel_s": 1.0236964634486607
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 5.0,
+				"initial_speed": 310.0,
+				"launch_deg": 0.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 137,
+				"batter_first": 212,
+				"covers": {
+					"SecondBaseman": 108
+				},
+				"result_shown": 249,
+				"throws": [
+					{
+						"arrival": 249,
+						"release": 187
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "SAFE"
+				},
+				"display": "単打",
+				"holders": [
+					"SecondBaseman"
+				],
+				"lead": null,
+				"occupied": {
+					"1": "Batter"
+				},
+				"outs": 0,
+				"runs": 0
+			}
+		},
+		"S008": {
+			"calculated": {
+				"ball_end": [
+					55.785560607910156,
+					-194.54734802246094
+				],
+				"ball_end_s": 1.05,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 1,
+						"eta_s": 0.8860854194277809,
+						"receiver": "FirstBaseman",
+						"target": [
+							122.0,
+							-132.0
+						]
+					}
+				],
+				"fielder": "SecondBaseman",
+				"landing_s": 0.0,
+				"moves": {
+					"SecondBaseman": {
+						"target": [
+							55.785560607910156,
+							-194.54734802246094
+						],
+						"travel_s": 0.8664728800455729
+					}
+				},
+				"natural_stop_s": 2.6666666666666665,
+				"throws": [
+					{
+						"base": 1,
+						"eta_s": 2.3037392897832962,
+						"force": true,
+						"origin": [
+							55.785560607910156,
+							-194.54734802246094
+						],
+						"receiver": "FirstBaseman",
+						"sender": "SecondBaseman",
+						"target": [
+							122.0,
+							-132.0
+						],
+						"travel_s": 0.4337392897832961
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": -16.0,
+				"initial_speed": 240.0,
+				"launch_deg": 0.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 63,
+				"covers": {
+					"FirstBaseman": 53
+				},
+				"result_shown": 164,
+				"throws": [
+					{
+						"arrival": 140,
+						"release": 113
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "アウト",
+				"holders": [
+					"FirstBaseman"
+				],
+				"lead": null,
+				"occupied": {},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"S009": {
+			"calculated": {
+				"ball_end": [
+					-25.204957962036133,
+					-205.27789306640625
+				],
+				"ball_end_s": 1.27,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 1,
+						"eta_s": 0.8860854194277809,
+						"receiver": "FirstBaseman",
+						"target": [
+							122.0,
+							-132.0
+						]
+					}
+				],
+				"fielder": "Shortstop",
+				"landing_s": 0.0,
+				"moves": {
+					"Shortstop": {
+						"target": [
+							-25.204957962036133,
+							-205.27789306640625
+						],
+						"travel_s": 1.0952996753510975
+					}
+				},
+				"natural_stop_s": 2.4444444444444446,
+				"throws": [
+					{
+						"base": 1,
+						"eta_s": 2.87302496047247,
+						"force": true,
+						"origin": [
+							-25.204957962036133,
+							-205.27789306640625
+						],
+						"receiver": "FirstBaseman",
+						"sender": "Shortstop",
+						"target": [
+							122.0,
+							-132.0
+						],
+						"travel_s": 0.7830249604724703
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 7.0,
+				"initial_speed": 220.0,
+				"launch_deg": 0.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 77,
+				"covers": {
+					"FirstBaseman": 53
+				},
+				"result_shown": 198,
+				"throws": [
+					{
+						"arrival": 174,
+						"release": 127
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "アウト",
+				"holders": [
+					"FirstBaseman"
+				],
+				"lead": null,
+				"occupied": {},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"S010": {
+			"calculated": {
+				"ball_end": [
+					25.204957962036133,
+					-205.27789306640625
+				],
+				"ball_end_s": 1.27,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 1,
+						"eta_s": 0.8860854194277809,
+						"receiver": "FirstBaseman",
+						"target": [
+							122.0,
+							-132.0
+						]
+					}
+				],
+				"fielder": "SecondBaseman",
+				"landing_s": 0.0,
+				"moves": {
+					"SecondBaseman": {
+						"target": [
+							25.204957962036133,
+							-205.27789306640625
+						],
+						"travel_s": 1.0952996753510975
+					}
+				},
+				"natural_stop_s": 2.4444444444444446,
+				"throws": [
+					{
+						"base": 1,
+						"eta_s": 2.668114246186756,
+						"force": true,
+						"origin": [
+							25.204957962036133,
+							-205.27789306640625
+						],
+						"receiver": "FirstBaseman",
+						"sender": "SecondBaseman",
+						"target": [
+							122.0,
+							-132.0
+						],
+						"travel_s": 0.578114246186756
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": -7.0,
+				"initial_speed": 220.0,
+				"launch_deg": 0.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 77,
+				"covers": {
+					"FirstBaseman": 53
+				},
+				"result_shown": 186,
+				"throws": [
+					{
+						"arrival": 162,
+						"release": 127
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "アウト",
+				"holders": [
+					"FirstBaseman"
+				],
+				"lead": null,
+				"occupied": {},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"S011": {
+			"calculated": {
+				"ball_end": [
+					33.58742904663086,
+					-480.3226013183594
+				],
+				"ball_end_s": 2.0100000000000002,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 2,
+						"eta_s": 1.8040330069405692,
+						"receiver": "Shortstop",
+						"target": [
+							6.0,
+							-259.0
+						]
+					}
+				],
+				"fielder": "CenterFielder",
+				"landing_s": 0.0,
+				"moves": {
+					"CenterFielder": {
+						"target": [
+							33.58742904663086,
+							-480.3226013183594
+						],
+						"travel_s": 1.8416717165992373
+					},
+					"SecondBaseman": {
+						"target": [
+							36.77581787109375,
+							-237.12063598632813
+						],
+						"travel_s": 0.67
+					},
+					"ThirdBaseman": {
+						"target": [
+							-104.00679779052734,
+							-168.5518798828125
+						],
+						"travel_s": 0.42999999999999994
+					}
+				},
+				"natural_stop_s": 3.6666666666666665,
+				"throws": [
+					{
+						"base": 2,
+						"eta_s": 3.8920730445498513,
+						"force": false,
+						"origin": [
+							33.58742904663086,
+							-480.3226013183594
+						],
+						"receiver": "Shortstop",
+						"sender": "CenterFielder",
+						"target": [
+							6.0,
+							-259.0
+						],
+						"travel_s": 1.0620730445498512
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": -4.0,
+				"initial_speed": 330.0,
+				"launch_deg": 0.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 121,
+				"batter_first": 212,
+				"covers": {
+					"Shortstop": 108
+				},
+				"result_shown": 235,
+				"throws": [
+					{
+						"arrival": 235,
+						"release": 171
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "SAFE"
+				},
+				"display": "単打",
+				"holders": [
+					"Shortstop"
+				],
+				"lead": null,
+				"occupied": {
+					"1": "Batter"
+				},
+				"outs": 0,
+				"runs": 0
+			}
+		},
+		"S012": {
+			"calculated": {
+				"ball_end": [
+					90.97494506835938,
+					-186.52627563476563
+				],
+				"ball_end_s": 0.93,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 1,
+						"eta_s": 1.6321219889322918,
+						"receiver": "PitcherCover",
+						"target": [
+							122.0,
+							-132.0
+						]
+					}
+				],
+				"fielder": "FirstFielder",
+				"landing_s": 0.0,
+				"moves": {
+					"FirstFielder": {
+						"target": [
+							90.97494506835938,
+							-186.52627563476563
+						],
+						"travel_s": 0.7669194539388021
+					}
+				},
+				"natural_stop_s": 2.9444444444444446,
+				"throws": [
+					{
+						"base": 1,
+						"eta_s": 2.2708596511114214,
+						"force": true,
+						"origin": [
+							90.97494506835938,
+							-186.52627563476563
+						],
+						"receiver": "PitcherCover",
+						"sender": "FirstFielder",
+						"target": [
+							122.0,
+							-132.0
+						],
+						"travel_s": 0.29873766217912945
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": -26.0,
+				"initial_speed": 265.0,
+				"launch_deg": 0.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 56,
+				"covers": {
+					"PitcherCover": 97
+				},
+				"result_shown": 160,
+				"throws": [
+					{
+						"arrival": 136,
+						"release": 118
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "アウト",
+				"holders": [
+					"PitcherCover"
+				],
+				"lead": null,
+				"occupied": {},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"S013": {
+			"calculated": {
+				"ball_end": [
+					94.30204772949219,
+					-150.91482543945313
+				],
+				"ball_end_s": 0.89,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 1,
+						"eta_s": 1.6321219889322918,
+						"receiver": "PitcherCover",
+						"target": [
+							122.0,
+							-132.0
+						]
+					}
+				],
+				"fielder": "FirstFielder",
+				"landing_s": 0.0,
+				"moves": {
+					"FirstFielder": {
+						"target": [
+							94.30204772949219,
+							-150.91482543945313
+						],
+						"travel_s": 0.709774062747047
+					}
+				},
+				"natural_stop_s": 2.666666497124566,
+				"throws": [
+					{
+						"base": 1,
+						"eta_s": 2.131837387084961,
+						"force": true,
+						"origin": [
+							94.30204772949219,
+							-150.91482543945313
+						],
+						"receiver": "PitcherCover",
+						"sender": "FirstFielder",
+						"target": [
+							122.0,
+							-132.0
+						],
+						"travel_s": 0.15971539815266927
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": -32.0,
+				"initial_speed": 240.0,
+				"launch_deg": 0.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 54,
+				"covers": {
+					"PitcherCover": 97
+				},
+				"result_shown": 152,
+				"throws": [
+					{
+						"arrival": 128,
+						"release": 118
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "アウト",
+				"holders": [
+					"PitcherCover"
+				],
+				"lead": null,
+				"occupied": {},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"S014": {
+			"calculated": {
+				"ball_end": [
+					93.30242156982422,
+					-187.1356964111328
+				],
+				"ball_end_s": 0.89,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 1,
+						"eta_s": 1.6321219889322918,
+						"receiver": "PitcherCover",
+						"target": [
+							122.0,
+							-132.0
+						]
+					}
+				],
+				"fielder": "FirstFielder",
+				"landing_s": 0.0,
+				"moves": {
+					"FirstFielder": {
+						"target": [
+							93.30242156982422,
+							-187.1356964111328
+						],
+						"travel_s": 0.7295487721761068
+					}
+				},
+				"natural_stop_s": 3.0555555555555554,
+				"throws": [
+					{
+						"base": 1,
+						"eta_s": 2.26810783749535,
+						"force": true,
+						"origin": [
+							93.30242156982422,
+							-187.1356964111328
+						],
+						"receiver": "PitcherCover",
+						"sender": "FirstFielder",
+						"target": [
+							122.0,
+							-132.0
+						],
+						"travel_s": 0.29598584856305804
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": -26.5,
+				"initial_speed": 275.0,
+				"launch_deg": 0.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 54,
+				"covers": {
+					"PitcherCover": 97
+				},
+				"result_shown": 160,
+				"throws": [
+					{
+						"arrival": 136,
+						"release": 118
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "アウト",
+				"holders": [
+					"PitcherCover"
+				],
+				"lead": null,
+				"occupied": {},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"S015": {
+			"calculated": {
+				"ball_end": [
+					81.56199645996094,
+					-192.14804077148438
+				],
+				"ball_end_s": 1.18,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 1,
+						"eta_s": 0.8860854194277809,
+						"receiver": "FirstBaseman",
+						"target": [
+							122.0,
+							-132.0
+						]
+					}
+				],
+				"fielder": "SecondBaseman",
+				"landing_s": 0.0,
+				"moves": {
+					"SecondBaseman": {
+						"target": [
+							81.56199645996094,
+							-192.14804077148438
+						],
+						"travel_s": 0.9935148329961867
+					}
+				},
+				"natural_stop_s": 2.555555725097656,
+				"throws": [
+					{
+						"base": 1,
+						"eta_s": 2.3451319739932104,
+						"force": true,
+						"origin": [
+							81.56199645996094,
+							-192.14804077148438
+						],
+						"receiver": "FirstBaseman",
+						"sender": "SecondBaseman",
+						"target": [
+							122.0,
+							-132.0
+						],
+						"travel_s": 0.34513197399321055
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": -23.0,
+				"initial_speed": 230.0,
+				"launch_deg": 0.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 71,
+				"covers": {
+					"FirstBaseman": 53
+				},
+				"result_shown": 166,
+				"throws": [
+					{
+						"arrival": 142,
+						"release": 121
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "アウト",
+				"holders": [
+					"FirstBaseman"
+				],
+				"lead": null,
+				"occupied": {},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"S016": {
+			"calculated": {
+				"ball_end": [
+					-60.268436431884766,
+					-210.18099975585938
+				],
+				"ball_end_s": 0.6900000000000001,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": true,
+				"covers": [],
+				"fielder": "Shortstop",
+				"landing_s": 0.8922404444877703,
+				"moves": {
+					"Shortstop": {
+						"target": [
+							-60.268436431884766,
+							-210.18099975585938
+						],
+						"travel_s": 0.48017224811372305
+					}
+				},
+				"natural_stop_s": 2.828764611018803,
+				"throws": []
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 16.0,
+				"initial_speed": 320.0,
+				"launch_deg": 8.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 42,
+				"covers": {},
+				"result_shown": 62,
+				"throws": []
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": -1.0,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "アウト",
+				"holders": [
+					"Shortstop"
+				],
+				"lead": null,
+				"occupied": {},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"S017": {
+			"calculated": {
+				"ball_end": [
+					-213.77325439453125,
+					-419.5536193847656
+				],
+				"ball_end_s": 1.6400000000000001,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 2,
+						"eta_s": 1.8040330069405692,
+						"receiver": "SecondBaseman",
+						"target": [
+							-6.0,
+							-259.0
+						]
+					}
+				],
+				"fielder": "LeftFielder",
+				"landing_s": 1.1548437807362582,
+				"moves": {
+					"LeftFielder": {
+						"target": [
+							-213.77325439453125,
+							-419.5536193847656
+						],
+						"travel_s": 1.4609462193080358
+					}
+				},
+				"natural_stop_s": 3.2244410843386886,
+				"throws": [
+					{
+						"base": 2,
+						"eta_s": 3.7103712972005205,
+						"force": false,
+						"origin": [
+							-213.77325439453125,
+							-419.5536193847656
+						],
+						"receiver": "SecondBaseman",
+						"sender": "LeftFielder",
+						"target": [
+							-6.0,
+							-259.0
+						],
+						"travel_s": 1.2503712972005208
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 27.0,
+				"initial_speed": 345.0,
+				"launch_deg": 11.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 99,
+				"batter_first": 212,
+				"covers": {
+					"SecondBaseman": 108
+				},
+				"result_shown": 225,
+				"throws": [
+					{
+						"arrival": 225,
+						"release": 149
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "SAFE"
+				},
+				"display": "単打",
+				"holders": [
+					"SecondBaseman"
+				],
+				"lead": null,
+				"occupied": {
+					"1": "Batter"
+				},
+				"outs": 0,
+				"runs": 0
+			}
+		},
+		"S018": {
+			"calculated": {
+				"ball_end": [
+					-41.55976104736328,
+					-195.52328491210938
+				],
+				"ball_end_s": 2.05,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": true,
+				"covers": [],
+				"fielder": "Shortstop",
+				"landing_s": 2.1591110740210895,
+				"moves": {
+					"Shortstop": {
+						"target": [
+							-41.55976104736328,
+							-195.52328491210938
+						],
+						"travel_s": 0.9794395083472842
+					}
+				},
+				"natural_stop_s": 2.754993269387843,
+				"throws": []
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 12.0,
+				"initial_speed": 170.0,
+				"launch_deg": 55.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 124,
+				"covers": {},
+				"result_shown": 144,
+				"throws": []
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": -1.0,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "アウト",
+				"holders": [
+					"Shortstop"
+				],
+				"lead": null,
+				"occupied": {},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"S019": {
+			"calculated": {
+				"ball_end": [
+					14.439589500427246,
+					-206.49575805664063
+				],
+				"ball_end_s": 2.3000000000000003,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": true,
+				"covers": [],
+				"fielder": "SecondBaseman",
+				"landing_s": 2.395966320047602,
+				"moves": {
+					"SecondBaseman": {
+						"target": [
+							14.439589500427246,
+							-206.49575805664063
+						],
+						"travel_s": 1.305987312680199
+					}
+				},
+				"natural_stop_s": 2.9459663666716795,
+				"throws": []
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": -4.0,
+				"initial_speed": 180.0,
+				"launch_deg": 60.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 139,
+				"covers": {},
+				"result_shown": 159,
+				"throws": []
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": -1.0,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "アウト",
+				"holders": [
+					"SecondBaseman"
+				],
+				"lead": null,
+				"occupied": {},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"S020": {
+			"calculated": {
+				"ball_end": [
+					-52.411590576171875,
+					-90.779541015625
+				],
+				"ball_end_s": 2.373505493210544,
+				"carry_eta_s": null,
+				"caught": false,
+				"caught_in_air": false,
+				"covers": [],
+				"fielder": null,
+				"landing_s": 2.0767080142168104,
+				"moves": {
+					"SecondBaseman": {
+						"target": [
+							4.364631652832031,
+							-158.68008422851563
+						],
+						"travel_s": 2.213505493210544
+					},
+					"Shortstop": {
+						"target": [
+							-56.28827667236328,
+							-137.35316467285156
+						],
+						"travel_s": 2.213505493210544
+					},
+					"ThirdBaseman": {
+						"target": [
+							-59.31709671020508,
+							-98.34317016601563
+						],
+						"travel_s": 2.213505493210544
+					}
+				},
+				"natural_stop_s": 2.373505493210544,
+				"throws": []
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 30.0,
+				"initial_speed": 142.0,
+				"launch_deg": 70.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 143,
+				"batter_first": 212,
+				"covers": {},
+				"result_shown": 212,
+				"throws": []
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "SAFE"
+				},
+				"display": "落下",
+				"holders": [],
+				"lead": null,
+				"occupied": {
+					"1": "Batter"
+				},
+				"outs": 0,
+				"runs": 0
+			}
+		},
+		"S021": {
+			"calculated": {
+				"ball_end": [
+					-61.747840881347656,
+					-230.44606018066406
+				],
+				"ball_end_s": 3.4,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": true,
+				"covers": [],
+				"fielder": "Shortstop",
+				"landing_s": 3.460136657773558,
+				"moves": {
+					"Shortstop": {
+						"target": [
+							-61.747840881347656,
+							-230.44606018066406
+						],
+						"travel_s": 0.05466445854731968
+					}
+				},
+				"natural_stop_s": 3.8889485109704443,
+				"throws": []
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 15.0,
+				"initial_speed": 240.0,
+				"launch_deg": 73.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 205,
+				"covers": {},
+				"result_shown": 225,
+				"throws": []
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": -1.0,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "アウト",
+				"holders": [
+					"Shortstop"
+				],
+				"lead": null,
+				"occupied": {},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"S022": {
+			"calculated": {
+				"ball_end": [
+					-45.3563232421875,
+					-257.22845458984375
+				],
+				"ball_end_s": 3.45,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": true,
+				"covers": [],
+				"fielder": "Shortstop",
+				"landing_s": 3.5110555753166155,
+				"moves": {
+					"Shortstop": {
+						"target": [
+							-45.3563232421875,
+							-257.22845458984375
+						],
+						"travel_s": 0.7857053847539992
+					}
+				},
+				"natural_stop_s": 3.97372270991948,
+				"throws": []
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 10.0,
+				"initial_speed": 245.0,
+				"launch_deg": 72.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 208,
+				"covers": {},
+				"result_shown": 228,
+				"throws": []
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": -1.0,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "アウト",
+				"holders": [
+					"Shortstop"
+				],
+				"lead": null,
+				"occupied": {},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"S023": {
+			"calculated": {
+				"ball_end": [
+					0.0,
+					-531.5774536132813
+				],
+				"ball_end_s": 4.55,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": true,
+				"covers": [],
+				"fielder": "CenterFielder",
+				"landing_s": 4.601483531060268,
+				"moves": {
+					"CenterFielder": {
+						"target": [
+							0.0,
+							-531.5774536132813
+						],
+						"travel_s": 0.4386320568266369
+					}
+				},
+				"natural_stop_s": 5.315445912211255,
+				"throws": []
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 0.0,
+				"initial_speed": 329.0,
+				"launch_deg": 69.19999694824219,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 274,
+				"batter_first": 212,
+				"covers": {},
+				"result_shown": 294,
+				"throws": []
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": -1.0,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "アウト",
+				"holders": [
+					"CenterFielder"
+				],
+				"lead": null,
+				"occupied": {},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"S024": {
+			"calculated": {
+				"ball_end": [
+					-150.07920837402344,
+					-490.88702392578125
+				],
+				"ball_end_s": 4.51,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": true,
+				"covers": [],
+				"fielder": "LeftFielder",
+				"landing_s": 4.555432815407138,
+				"moves": {
+					"LeftFielder": {
+						"target": [
+							-150.07920837402344,
+							-490.88702392578125
+						],
+						"travel_s": 2.5730274745396207
+					}
+				},
+				"natural_stop_s": 5.250983581398349,
+				"throws": []
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 17.0,
+				"initial_speed": 325.0,
+				"launch_deg": 69.5,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 271,
+				"batter_first": 212,
+				"covers": {},
+				"result_shown": 291,
+				"throws": []
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": -1.0,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "アウト",
+				"holders": [
+					"LeftFielder"
+				],
+				"lead": null,
+				"occupied": {},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"S025": {
+			"calculated": {
+				"ball_end": [
+					309.8701171875,
+					-559.0205078125
+				],
+				"ball_end_s": 4.5600000000000005,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": true,
+				"covers": [],
+				"fielder": "RightFielder",
+				"landing_s": 4.601619506476001,
+				"moves": {
+					"RightFielder": {
+						"target": [
+							309.8701171875,
+							-559.0205078125
+						],
+						"travel_s": 2.59191404070173
+					}
+				},
+				"natural_stop_s": 5.458191373677065,
+				"throws": []
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": -29.0,
+				"initial_speed": 338.0,
+				"launch_deg": 65.5,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 274,
+				"batter_first": 212,
+				"covers": {},
+				"result_shown": 294,
+				"throws": []
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": -1.0,
+					"destination": 1,
+					"state": "OUT"
+				},
+				"display": "アウト",
+				"holders": [
+					"RightFielder"
+				],
+				"lead": null,
+				"occupied": {},
+				"outs": 1,
+				"runs": 0
+			}
+		},
+		"S026": {
+			"calculated": {
+				"ball_end": [
+					-25.307052612304688,
+					-482.8872985839844
+				],
+				"ball_end_s": 1.9000000000000001,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 2,
+						"eta_s": 1.8040330069405692,
+						"receiver": "SecondBaseman",
+						"target": [
+							-6.0,
+							-259.0
+						]
+					}
+				],
+				"fielder": "CenterFielder",
+				"landing_s": 0.0,
+				"moves": {
+					"CenterFielder": {
+						"target": [
+							-25.307052612304688,
+							-482.8872985839844
+						],
+						"travel_s": 1.707752409435454
+					},
+					"Shortstop": {
+						"target": [
+							-38.044498443603516,
+							-235.142333984375
+						],
+						"travel_s": 0.63
+					},
+					"ThirdBaseman": {
+						"target": [
+							-103.49913024902344,
+							-170.8636474609375
+						],
+						"travel_s": 0.44999999999999996
+					}
+				},
+				"natural_stop_s": 3.7777777777777777,
+				"throws": [
+					{
+						"base": 2,
+						"eta_s": 3.7900868152436753,
+						"force": false,
+						"origin": [
+							-25.307052612304688,
+							-482.8872985839844
+						],
+						"receiver": "SecondBaseman",
+						"sender": "CenterFielder",
+						"target": [
+							-6.0,
+							-259.0
+						],
+						"travel_s": 1.0700868152436755
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 3.0,
+				"initial_speed": 340.0,
+				"launch_deg": 0.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 115,
+				"batter_first": 212,
+				"covers": {
+					"SecondBaseman": 108
+				},
+				"result_shown": 230,
+				"throws": [
+					{
+						"arrival": 230,
+						"release": 165
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "SAFE"
+				},
+				"display": "単打",
+				"holders": [
+					"SecondBaseman"
+				],
+				"lead": null,
+				"occupied": {
+					"1": "Batter"
+				},
+				"outs": 0,
+				"runs": 0
+			}
+		},
+		"S027": {
+			"calculated": {
+				"ball_end": [
+					-221.7378692626953,
+					-400.0257568359375
+				],
+				"ball_end_s": 1.9100000000000001,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 2,
+						"eta_s": 1.8040330069405692,
+						"receiver": "SecondBaseman",
+						"target": [
+							-6.0,
+							-259.0
+						]
+					}
+				],
+				"fielder": "LeftFielder",
+				"landing_s": 1.357431362189045,
+				"moves": {
+					"LeftFielder": {
+						"target": [
+							-221.7378692626953,
+							-400.0257568359375
+						],
+						"travel_s": 1.737935565766834
+					}
+				},
+				"natural_stop_s": 3.090372612460312,
+				"throws": [
+					{
+						"base": 2,
+						"eta_s": 3.957344331287202,
+						"force": false,
+						"origin": [
+							-221.7378692626953,
+							-400.0257568359375
+						],
+						"receiver": "SecondBaseman",
+						"sender": "LeftFielder",
+						"target": [
+							-6.0,
+							-259.0
+						],
+						"travel_s": 1.2273443312872023
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 29.0,
+				"initial_speed": 295.0,
+				"launch_deg": 16.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 115,
+				"batter_first": 212,
+				"covers": {
+					"SecondBaseman": 108
+				},
+				"result_shown": 239,
+				"throws": [
+					{
+						"arrival": 239,
+						"release": 165
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "SAFE"
+				},
+				"display": "単打",
+				"holders": [
+					"SecondBaseman"
+				],
+				"lead": null,
+				"occupied": {
+					"1": "Batter"
+				},
+				"outs": 0,
+				"runs": 0
+			}
+		},
+		"S028": {
+			"calculated": {
+				"ball_end": [
+					-16.714397430419922,
+					-478.63775634765625
+				],
+				"ball_end_s": 1.93,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 2,
+						"eta_s": 1.8040330069405692,
+						"receiver": "SecondBaseman",
+						"target": [
+							-6.0,
+							-259.0
+						]
+					}
+				],
+				"fielder": "CenterFielder",
+				"landing_s": 0.0,
+				"moves": {
+					"CenterFielder": {
+						"target": [
+							-16.714397430419922,
+							-478.63775634765625
+						],
+						"travel_s": 1.745083945138114
+					},
+					"Shortstop": {
+						"target": [
+							-37.283775329589844,
+							-235.61544799804688
+						],
+						"travel_s": 0.65
+					},
+					"ThirdBaseman": {
+						"target": [
+							-103.39083099365234,
+							-170.3028564453125
+						],
+						"travel_s": 0.44999999999999996
+					}
+				},
+				"natural_stop_s": 3.7222222222222223,
+				"throws": [
+					{
+						"base": 2,
+						"eta_s": 3.797137741815476,
+						"force": false,
+						"origin": [
+							-16.714397430419922,
+							-478.63775634765625
+						],
+						"receiver": "SecondBaseman",
+						"sender": "CenterFielder",
+						"target": [
+							-6.0,
+							-259.0
+						],
+						"travel_s": 1.0471377418154761
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 2.0,
+				"initial_speed": 335.0,
+				"launch_deg": 0.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 116,
+				"batter_first": 212,
+				"covers": {
+					"SecondBaseman": 108
+				},
+				"result_shown": 229,
+				"throws": [
+					{
+						"arrival": 229,
+						"release": 166
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "SAFE"
+				},
+				"display": "単打",
+				"holders": [
+					"SecondBaseman"
+				],
+				"lead": null,
+				"occupied": {
+					"1": "Batter"
+				},
+				"outs": 0,
+				"runs": 0
+			}
+		},
+		"S029": {
+			"calculated": {
+				"ball_end": [
+					-162.86228942871094,
+					-653.2048950195313
+				],
+				"ball_end_s": 4.750694609142485,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 2,
+						"eta_s": 1.8040330069405692,
+						"receiver": "SecondBaseman",
+						"target": [
+							-6.0,
+							-259.0
+						]
+					}
+				],
+				"fielder": "CenterFielder",
+				"landing_s": 1.2855950510462772,
+				"moves": {
+					"CenterFielder": {
+						"target": [
+							-162.86228942871094,
+							-653.2048950195313
+						],
+						"travel_s": 4.590694609142485
+					}
+				},
+				"natural_stop_s": 3.4674075578279613,
+				"throws": [
+					{
+						"base": 2,
+						"eta_s": 7.591018153599331,
+						"force": false,
+						"origin": [
+							-162.86228942871094,
+							-653.2048950195313
+						],
+						"receiver": "SecondBaseman",
+						"sender": "CenterFielder",
+						"target": [
+							-6.0,
+							-259.0
+						],
+						"travel_s": 2.0203235444568453
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 14.0,
+				"initial_speed": 365.0,
+				"launch_deg": 12.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 286,
+				"batter_first": 212,
+				"batter_second": 392,
+				"covers": {
+					"SecondBaseman": 108
+				},
+				"result_shown": 458,
+				"throws": [
+					{
+						"arrival": 458,
+						"release": 336
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 6.53,
+					"destination": 2,
+					"state": "SAFE"
+				},
+				"display": "二塁打",
+				"holders": [
+					"SecondBaseman"
+				],
+				"lead": null,
+				"occupied": {
+					"2": "Batter"
+				},
+				"outs": 0,
+				"runs": 0
+			}
+		},
+		"S030": {
+			"calculated": {
+				"ball_end": [
+					185.55960083007813,
+					-647.1231689453125
+				],
+				"ball_end_s": 4.800769595191593,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 2,
+						"eta_s": 1.8040330069405692,
+						"receiver": "Shortstop",
+						"target": [
+							6.0,
+							-259.0
+						]
+					}
+				],
+				"fielder": "RightFielder",
+				"landing_s": 1.2855950510462772,
+				"moves": {
+					"RightFielder": {
+						"target": [
+							185.55960083007813,
+							-647.1231689453125
+						],
+						"travel_s": 4.640769595191593
+					}
+				},
+				"natural_stop_s": 3.4674075578279613,
+				"throws": [
+					{
+						"base": 2,
+						"eta_s": 7.65717997233073,
+						"force": false,
+						"origin": [
+							185.55960083007813,
+							-647.1231689453125
+						],
+						"receiver": "Shortstop",
+						"sender": "RightFielder",
+						"target": [
+							6.0,
+							-259.0
+						],
+						"travel_s": 2.036410377139137
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": -16.0,
+				"initial_speed": 365.0,
+				"launch_deg": 12.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 289,
+				"batter_first": 212,
+				"batter_second": 392,
+				"covers": {
+					"Shortstop": 108
+				},
+				"result_shown": 462,
+				"throws": [
+					{
+						"arrival": 462,
+						"release": 339
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 6.53,
+					"destination": 2,
+					"state": "SAFE"
+				},
+				"display": "二塁打",
+				"holders": [
+					"Shortstop"
+				],
+				"lead": null,
+				"occupied": {
+					"2": "Batter"
+				},
+				"outs": 0,
+				"runs": 0
+			}
+		},
+		"S031": {
+			"calculated": {
+				"ball_end": [
+					-143.87188720703125,
+					-623.1776123046875
+				],
+				"ball_end_s": 4.0031610834030875,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 2,
+						"eta_s": 1.8040330069405692,
+						"receiver": "SecondBaseman",
+						"target": [
+							-6.0,
+							-259.0
+						]
+					}
+				],
+				"fielder": "CenterFielder",
+				"landing_s": 1.2582937490245731,
+				"moves": {
+					"CenterFielder": {
+						"target": [
+							-143.87188720703125,
+							-623.1776123046875
+						],
+						"travel_s": 3.843161083403088
+					}
+				},
+				"natural_stop_s": 3.3803306447765267,
+				"throws": [
+					{
+						"base": 2,
+						"eta_s": 6.677456795828683,
+						"force": false,
+						"origin": [
+							-143.87188720703125,
+							-623.1776123046875
+						],
+						"receiver": "SecondBaseman",
+						"sender": "CenterFielder",
+						"target": [
+							-6.0,
+							-259.0
+						],
+						"travel_s": 1.8542957124255952
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 13.0,
+				"initial_speed": 355.0,
+				"launch_deg": 12.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.0
+			},
+			"observed_frames": {
+				"ball_stop": 241,
+				"batter_first": 212,
+				"covers": {
+					"SecondBaseman": 108
+				},
+				"result_shown": 403,
+				"throws": [
+					{
+						"arrival": 403,
+						"release": 291
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.5300000000000002,
+					"destination": 1,
+					"state": "SAFE"
+				},
+				"display": "単打",
+				"holders": [
+					"SecondBaseman"
+				],
+				"lead": null,
+				"occupied": {
+					"1": "Batter"
+				},
+				"outs": 0,
+				"runs": 0
+			}
+		},
+		"S032": {
+			"calculated": {
+				"ball_end": [
+					-143.87188720703125,
+					-623.1776123046875
+				],
+				"ball_end_s": 4.0031610834030875,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 2,
+						"eta_s": 1.8040330069405692,
+						"receiver": "SecondBaseman",
+						"target": [
+							-6.0,
+							-259.0
+						]
+					}
+				],
+				"fielder": "CenterFielder",
+				"landing_s": 1.2582937490245731,
+				"moves": {
+					"CenterFielder": {
+						"target": [
+							-143.87188720703125,
+							-623.1776123046875
+						],
+						"travel_s": 3.843161083403088
+					}
+				},
+				"natural_stop_s": 3.3803306447765267,
+				"throws": [
+					{
+						"base": 2,
+						"eta_s": 6.677456795828683,
+						"force": false,
+						"origin": [
+							-143.87188720703125,
+							-623.1776123046875
+						],
+						"receiver": "SecondBaseman",
+						"sender": "CenterFielder",
+						"target": [
+							-6.0,
+							-259.0
+						],
+						"travel_s": 1.8542957124255952
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 13.0,
+				"initial_speed": 355.0,
+				"launch_deg": 12.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 1.1
+			},
+			"observed_frames": {
+				"ball_stop": 241,
+				"batter_first": 196,
+				"batter_second": 360,
+				"covers": {
+					"SecondBaseman": 108
+				},
+				"result_shown": 403,
+				"throws": [
+					{
+						"arrival": 403,
+						"release": 291
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 5.984545454545454,
+					"destination": 2,
+					"state": "SAFE"
+				},
+				"display": "二塁打",
+				"holders": [
+					"SecondBaseman"
+				],
+				"lead": null,
+				"occupied": {
+					"2": "Batter"
+				},
+				"outs": 0,
+				"runs": 0
+			}
+		},
+		"S033": {
+			"calculated": {
+				"ball_end": [
+					-143.87188720703125,
+					-623.1776123046875
+				],
+				"ball_end_s": 4.0031610834030875,
+				"carry_eta_s": null,
+				"caught": true,
+				"caught_in_air": false,
+				"covers": [
+					{
+						"base": 2,
+						"eta_s": 1.8040330069405692,
+						"receiver": "SecondBaseman",
+						"target": [
+							-6.0,
+							-259.0
+						]
+					}
+				],
+				"fielder": "CenterFielder",
+				"landing_s": 1.2582937490245731,
+				"moves": {
+					"CenterFielder": {
+						"target": [
+							-143.87188720703125,
+							-623.1776123046875
+						],
+						"travel_s": 3.843161083403088
+					}
+				},
+				"natural_stop_s": 3.3803306447765267,
+				"throws": [
+					{
+						"base": 2,
+						"eta_s": 6.677456795828683,
+						"force": false,
+						"origin": [
+							-143.87188720703125,
+							-623.1776123046875
+						],
+						"receiver": "SecondBaseman",
+						"sender": "CenterFielder",
+						"target": [
+							-6.0,
+							-259.0
+						],
+						"travel_s": 1.8542957124255952
+					}
+				]
+			},
+			"input": {
+				"batter_speed": 1.0,
+				"direction_deg": 13.0,
+				"initial_speed": 355.0,
+				"launch_deg": 12.0,
+				"lead_speed": null,
+				"start_base": 0,
+				"starting_outs": 0,
+				"test_multiplier": 0.9
+			},
+			"observed_frames": {
+				"ball_stop": 241,
+				"batter_first": 232,
+				"covers": {
+					"SecondBaseman": 108
+				},
+				"result_shown": 403,
+				"throws": [
+					{
+						"arrival": 403,
+						"release": 291
+					}
+				]
+			},
+			"result": {
+				"batter": {
+					"arrival_estimate_s": 3.8633333333333333,
+					"destination": 1,
+					"state": "SAFE"
+				},
+				"display": "単打",
+				"holders": [
+					"SecondBaseman"
+				],
+				"lead": null,
+				"occupied": {
+					"1": "Batter"
+				},
+				"outs": 0,
+				"runs": 0
+			}
+		}
+	},
+	"execution": {
+		"display": "headless",
+		"fps": 60,
+		"godot": "4.8-stable (official)",
+		"origin": "contact_reached",
+		"resolution": "1152x648",
+		"scene": "res://match.tscn",
+		"time_scale": 1.0,
+		"viewport": [
+			1152.0,
+			1152.0
+		]
+	},
+	"schema": 1,
+	"settings": {
+		"advance_margin": 0.25,
+		"base_offset": 128.0,
+		"batter_feet": [
+			-18.0,
+			-2.0
+		],
+		"clear_gap_seconds": 0.5,
+		"contact_height": 14.0,
+		"deceleration": 90.0,
+		"first_cover_offset": [
+			-6.0,
+			-4.0
+		],
+		"foul_offset_px": 3.0,
+		"gravity": 135.0,
+		"landing_retention": 0.55,
+		"lead_fraction": 0.3,
+		"mound_distance": 122.0,
+		"pitch_ms": 450,
+		"pitcher_cover_speed": 75.0,
+		"players": {
+			"Catcher": {
+				"catch_ms": [
+					160,
+					140,
+					180
+				],
+				"move_speed": 42.0,
+				"prepare_ms": 160,
+				"reach_height": 16.0,
+				"start": [
+					0.0,
+					32.0
+				],
+				"throw_speed": 210.0,
+				"windup_ms": [
+					110,
+					130,
+					100
+				]
+			},
+			"CenterFielder": {
+				"catch_ms": [
+					160,
+					140,
+					180
+				],
+				"move_speed": 42.0,
+				"prepare_ms": 160,
+				"reach_height": 16.0,
+				"start": [
+					0.0,
+					-550.0
+				],
+				"throw_speed": 210.0,
+				"windup_ms": [
+					110,
+					130,
+					100
+				]
+			},
+			"FirstFielder": {
+				"catch_ms": [
+					160,
+					140,
+					180
+				],
+				"move_speed": 42.0,
+				"prepare_ms": 160,
+				"reach_height": 16.0,
+				"start": [
+					118.0,
+					-169.0
+				],
+				"throw_speed": 210.0,
+				"windup_ms": [
+					110,
+					130,
+					100
+				]
+			},
+			"LeftFielder": {
+				"catch_ms": [
+					160,
+					140,
+					180
+				],
+				"move_speed": 42.0,
+				"prepare_ms": 160,
+				"reach_height": 16.0,
+				"start": [
+					-255.0,
+					-465.0
+				],
+				"throw_speed": 210.0,
+				"windup_ms": [
+					110,
+					130,
+					100
+				]
+			},
+			"RightFielder": {
+				"catch_ms": [
+					160,
+					140,
+					180
+				],
+				"move_speed": 42.0,
+				"prepare_ms": 160,
+				"reach_height": 16.0,
+				"start": [
+					255.0,
+					-465.0
+				],
+				"throw_speed": 210.0,
+				"windup_ms": [
+					110,
+					130,
+					100
+				]
+			},
+			"SecondBaseman": {
+				"catch_ms": [
+					160,
+					140,
+					180
+				],
+				"move_speed": 42.0,
+				"prepare_ms": 160,
+				"reach_height": 16.0,
+				"start": [
+					64.0,
+					-230.0
+				],
+				"throw_speed": 210.0,
+				"windup_ms": [
+					110,
+					130,
+					100
+				]
+			},
+			"Shortstop": {
+				"catch_ms": [
+					160,
+					140,
+					180
+				],
+				"move_speed": 42.0,
+				"prepare_ms": 160,
+				"reach_height": 16.0,
+				"start": [
+					-64.0,
+					-230.0
+				],
+				"throw_speed": 210.0,
+				"windup_ms": [
+					110,
+					130,
+					100
+				]
+			},
+			"ThirdBaseman": {
+				"catch_ms": [
+					160,
+					140,
+					180
+				],
+				"move_speed": 42.0,
+				"prepare_ms": 160,
+				"reach_height": 16.0,
+				"start": [
+					-122.0,
+					-167.0
+				],
+				"throw_speed": 210.0,
+				"windup_ms": [
+					110,
+					130,
+					100
+				]
+			}
+		},
+		"quick_ball_seconds": 2.5,
+		"read_seconds": 0.45,
+		"run_seconds": 3.0,
+		"search_step_s": 0.01,
+		"swing_remaining_s": 0.53
+	},
+	"source_revision": "5f890a1df969e6770d6ce8f90ff65fde57561b66"
+}
