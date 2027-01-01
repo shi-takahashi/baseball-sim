@@ -2,8 +2,9 @@ extends "res://batter.gd"
 
 signal settled
 
+const PlayInput = preload("res://play_input.gd")
 # 空中の打球では塁間の3割まで出て捕球・落下を待つ。
-const LEAD := 0.3
+const LEAD := PlayInput.LEAD
 ## 打球を見極める時間。低い打球でもこの間はリードに留める。
 @export_range(0.0, 1.0, 0.05) var read_seconds := 0.45
 ## 落下までがこの秒数以内の打球だけ早めのスタートを検討する。
@@ -39,17 +40,18 @@ func set_layout(field: Transform2D) -> void:
 		_move(progress)
 
 
-func plan(leg_seconds: float, landing: float, air_delay: float,
-		extra_defense: float, margin: float) -> void:
-	_leg = leg_seconds / speed_factor
+func plan(play_input: PlayInput, landing: float, air_delay: float,
+		extra_defense: float) -> void:
+	var params := play_input.parameters
+	_leg = params.run_seconds / play_input.lead_speed
 	_commit_time = landing
-	if landing <= quick_ball_seconds and air_delay >= clear_gap_seconds:
-		_commit_time = minf(read_seconds, landing)
+	if landing <= params.quick_ball_seconds and air_delay >= params.clear_gap_seconds:
+		_commit_time = minf(params.read_seconds, landing)
 	# 見極め中もリードできるため、実際に停止する時間だけ加算する。
 	var delay := maxf(0.0, _commit_time - LEAD * _leg)
-	var extra := delay + 2.0 * _leg + margin <= extra_defense
-	destination = start_base + (2 if extra else 1)
-	arrival_seconds = delay + (destination - start_base) * _leg
+	var extra := delay + 2.0 * _leg + params.advance_margin <= extra_defense
+	destination = play_input.start_base + (2 if extra else 1)
+	arrival_seconds = delay + (destination - play_input.start_base) * _leg
 
 
 func follow_ball(elapsed: float) -> void:

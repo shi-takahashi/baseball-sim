@@ -38,7 +38,7 @@ func _menu(game: Game) -> Dictionary:
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 4 or args[0] not in ["capture", "compare", "check-diff"]:
+	if args.size() != 4 or args[0] not in ["capture", "compare", "check-diff", "check-input"]:
 		return _fail("Use bash tests/regression.sh")
 	if change_scene_to_file(SCENE) != OK:
 		return _fail(SCENE)
@@ -47,6 +47,14 @@ func _run() -> void:
 	var ids := _menu(game)
 	if ids.size() != 55:
 		return _fail("条件IDと試合画面の55項目が一致しません")
+	if args[0] == "check-input":
+		var checks := preload("res://tests/input_checks.gd").new()
+		checks.run(game, ids, JSON.parse_string(FileAccess.get_file_as_string(BASELINE)))
+		if not checks.errors.is_empty():
+			return _fail("\n".join(checks.errors))
+		print("PASS check-input 55/55")
+		quit()
+		return
 	var snapshot := Snapshot.new(game)
 	var data := {
 		"schema": 1, "source_revision": args[1],
