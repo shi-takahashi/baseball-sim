@@ -2,8 +2,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mode=${1:-compare}
+script=res://tests/run_play_tests.gd
 case "$mode" in
   compare|check-diff|check-input) revision=unused ;;
+  check-fielding) revision=unused; script=res://tests/fielding_checks.gd ;;
   capture)
     revision=$(git rev-parse HEAD)
     if [[ -n $(git status --porcelain -- '*.gd' '*.tscn' 'project.godot' 'assets/' ':!tests/') ]]; then
@@ -11,14 +13,14 @@ case "$mode" in
       exit 2
     fi
     ;;
-  *) echo "usage: bash tests/regression.sh [compare|capture|check-diff|check-input]" >&2; exit 2 ;;
+  *) echo "usage: bash tests/regression.sh [compare|capture|check-diff|check-input|check-fielding]" >&2; exit 2 ;;
 esac
 
 # Godotはスクリプトエラーでも終了コード0を返す場合がある。
 fps=60
 resolution=1152x648
 output=$(godot --headless --path . --quit-after 110000 --fixed-fps "$fps" --resolution "$resolution" \
-  --script res://tests/run_play_tests.gd -- "$mode" "$revision" "$fps" "$resolution" 2>&1) || {
+  --script "$script" -- "$mode" "$revision" "$fps" "$resolution" 2>&1) || {
   status=$?
   printf '%s\n' "$output" >&2
   exit "$status"

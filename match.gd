@@ -9,7 +9,7 @@ const BaseRunner = preload("res://base_runner.gd")
 const SpriteBatter = preload("res://batter.gd")
 const Infielder = preload("res://infielder.gd")
 const FirstBaseman = preload("res://first_baseman.gd")
-const BattedBall = preload("res://batted_ball.gd")
+const FieldingPlan = preload("res://fielding_plan.gd")
 const PitchBall = preload("res://ball.gd")
 
 # インパクトからの時刻と実際の再生に使う移動時間をひとまとめにする。
@@ -220,51 +220,15 @@ func build_play_input(label: String) -> PlayInput:
 
 
 func _plan_batted_ball(play: PlayInput) -> void:
-	var shot := play.shot
+	var result_plan := FieldingPlan.new(play)
 	first_fielder.starting_position = play.fielders[first_fielder.name].start
-	var direction := Vector2.UP.rotated(deg_to_rad(-shot.x))
-	var earliest := INF
+	ball.flight = result_plan.flight
+	_air_delay = result_plan.air_delay
 	_catcher = null
-	_air_delay = INF
 	for fielder in fielders:
-		var stats := play.fielders[fielder.name]
-		fielder.plan = BattedBall.new(direction, shot.y, play.parameters.deceleration,
-				stats.start, stats.move_speed, play.parameters.prepare, shot.z, stats.reach_height)
-		_air_delay = minf(_air_delay, fielder.plan.air_delay)
-		if not fielder.plan.caught:
-			continue
-		# 同時に捕れるフライは、移動時間が短い野手を優先する。
-		if fielder.plan.duration < earliest or (fielder.plan.caught_in_air
-				and fielder.plan.duration == earliest
-				and fielder.plan.move_duration < _catcher.plan.move_duration):
-			earliest = fielder.plan.duration
+		fielder.plan = result_plan.moves.get(fielder.name)
+		if fielder.name == result_plan.catcher:
 			_catcher = fielder
-
-	if _catcher == null:
-		var stopped := fielders[0].plan.point_at(fielders[0].plan.stop_time)
-		var nearest: Infielder
-		var best := INF
-		for fielder in fielders:
-			var distance := play.fielders[fielder.name].start.distance_to(stopped)
-			if distance < best:
-				best = distance
-				nearest = fielder
-		if nearest in outfielders:
-			for fielder in outfielders:
-				var stats := play.fielders[fielder.name]
-				fielder.plan.plan_pickup(stats.start, stats.move_speed, play.parameters.prepare)
-				if fielder.plan.duration < earliest:
-					earliest = fielder.plan.duration
-					_catcher = fielder
-
-	ball.flight = _catcher.plan if _catcher != null else $Shortstop.plan
-	for fielder in fielders:
-		if fielder == _catcher:
-			continue
-		# 内野を抜けるゴロでは、届かない内野手も従来どおり通過地点まで追う。
-		var chase := _catcher == null or (_catcher in outfielders and shot.z == 0.0)
-		if not chase or fielder in outfielders or fielder == first_fielder or fielder.plan.caught:
-			fielder.plan = null
 
 
 func _candidate(play: PlayInput, base: int, previous: ThrowPlan = null) -> ThrowPlan:

@@ -7,7 +7,7 @@ const BASELINE := "res://tests/baseline.json"
 const CANDIDATE := "res://.godot/play_baseline_candidate.json"
 const SCENE := "res://match.tscn"
 
-var differences: Array[String] = []
+var comparison := preload("res://tests/comparison.gd").new()
 
 
 func _initialize() -> void:
@@ -95,44 +95,17 @@ func _run() -> void:
 	# 取得元は来歴として保存し、移行後のHEADとの一致は要求しない。
 	expected.erase("source_revision")
 	data.erase("source_revision")
-	_compare("", expected, data)
-	if differences:
-		for message in differences:
+	comparison.compare("", expected, data)
+	if comparison.differences:
+		for message in comparison.differences:
 			printerr(message)
 		quit(1)
 		return
 	if args[0] == "check-diff":
 		expected.cases.S001.result.outs += 1
-		_compare("", expected, data)
-		if differences.size() != 1 or not differences[0].begins_with("cases.S001.result.outs "):
+		comparison.compare("", expected, data)
+		if comparison.differences.size() != 1 or not comparison.differences[0].begins_with("cases.S001.result.outs "):
 			return _fail("意図した差分を検出できません")
-		print("Injected difference: ", differences[0])
+		print("Injected difference: ", comparison.differences[0])
 	print("PASS ", args[0], " 55/55")
 	quit()
-
-
-func _compare(path: String, expected, actual) -> void:
-	if expected is Dictionary and actual is Dictionary:
-		for key in expected:
-			var child := str(key) if path.is_empty() else path + "." + str(key)
-			if actual.has(key):
-				_compare(child, expected[key], actual[key])
-			else:
-				_diff(child, expected[key], "<missing>")
-		for key in actual:
-			if not expected.has(key):
-				_diff(path + "." + str(key), "<missing>", actual[key])
-	elif expected is Array and actual is Array:
-		if expected.size() != actual.size():
-			_diff(path + ".size", expected.size(), actual.size())
-		for i in mini(expected.size(), actual.size()):
-			_compare("%s[%d]" % [path, i], expected[i], actual[i])
-	elif (expected is float or expected is int) and (actual is float or actual is int):
-		if absf(expected - actual) > 0.000001:
-			_diff(path, expected, actual)
-	elif typeof(expected) != typeof(actual) or expected != actual:
-		_diff(path, expected, actual)
-
-
-func _diff(path: String, expected, actual) -> void:
-	differences.append("%s expected=%s actual=%s" % [path, expected, actual])
