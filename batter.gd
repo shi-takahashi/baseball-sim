@@ -1,5 +1,11 @@
 extends AnimatedSprite2D
 
+enum RunState { WAITING, LEADING, RUNNING, RETURNING, SAFE, OUT, SCORED }
+
+var destination := 0
+var arrival_seconds := 0.0
+var run_state := RunState.WAITING
+
 const FRAME_MS := [80, 120, 100, 80, 70, 80, 100, 350]
 const IMPACT_FRAME := 5
 # 構えの両足の中点とヘルメット上端から靴底までの高さ。全コマ共通。
@@ -61,9 +67,9 @@ func swing_remaining_seconds() -> float:
 	return ms / 1000.0
 
 
-func face_second() -> void:
-	flip_h = true
-	offset.x = RUN_FEET.x - sprite_frames.get_frame_texture(&"run", 0).get_width()
+func face_left(left: bool) -> void:
+	flip_h = left
+	offset.x = RUN_FEET.x - sprite_frames.get_frame_texture(&"run", 0).get_width() if left else -RUN_FEET.x
 
 
 func start_running() -> void:
@@ -73,6 +79,9 @@ func start_running() -> void:
 
 
 func reset_stance() -> void:
+	destination = 0
+	arrival_seconds = 0.0
+	run_state = RunState.WAITING
 	flip_h = false
 	stop()
 	animation = &"default"

@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://batter.gd" id="4_batter"]
 [ext_resource type="Script" path="res://infielder.gd" id="5_infielder"]
 [ext_resource type="Script" path="res://first_baseman.gd" id="6_first"]
+[ext_resource type="Script" path="res://base_runner.gd" id="7_runner"]
 
 [node name="Match" type="Control"]
 layout_mode = 3
@@ -33,6 +34,11 @@ script = ExtResource("5_infielder")
 visible = false
 texture_filter = 1
 script = ExtResource("6_first")
+
+[node name="BaseRunner" type="AnimatedSprite2D" parent="."]
+visible = false
+texture_filter = 1
+script = ExtResource("7_runner")
 
 [node name="Batter" type="AnimatedSprite2D" parent="."]
 texture_filter = 1

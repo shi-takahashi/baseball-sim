@@ -7,6 +7,7 @@ signal defense_finished
 enum FirstPlay { NORMAL, CARRY, PITCHER_COVER }
 
 const SpritePitcher = preload("res://pitcher.gd")
+const BaseRunner = preload("res://base_runner.gd")
 const SpriteBatter = preload("res://batter.gd")
 const Infielder = preload("res://infielder.gd")
 const FirstBaseman = preload("res://first_baseman.gd")
@@ -17,6 +18,8 @@ const PitchBall = preload("res://ball.gd")
 const BASE_OFFSET := 128.0
 const FIRST_BASE := Vector2(1, -1) * BASE_OFFSET
 const SECOND_BASE := Vector2.UP * BASE_OFFSET * 2.0
+const BASES: Array[Vector2] = [Vector2.ZERO, FIRST_BASE, SECOND_BASE,
+		Vector2(-1, -1) * BASE_OFFSET, Vector2.ZERO]
 const MOUND_DISTANCE := 122.0
 const POLE_OFFSET := 460.0
 const CENTER_DISTANCE := 800.0
@@ -63,6 +66,20 @@ const TEST_SHOTS := {
 	"進塁比較（鈍足）": CLOSE_SHOT,
 }
 
+# 初期塁と打球条件のみを指定する。
+const RUNNER_TESTS := {
+	"一塁・内野ゴロ": [1, Vector3(16, 240, 0)],
+	"一塁・センター前": [1, Vector3(3, 340, 0)],
+	"一塁・右中間": [1, Vector3(-14, 348, 12)],
+	"二塁・センター前": [2, Vector3(3, 340, 0)],
+	"二塁・左中間": [2, Vector3(14, 348, 12)],
+	"一塁・中飛": [1, Vector3(0, 329, 69.2)],
+	"一塁・左中間フライ": [1, Vector3(14, 275, 32)],
+	"一塁・高い左中間Ａ": [1, Vector3(15, 274, 53)],
+	"一塁・高い左中間Ｂ": [1, Vector3(15, 284, 53)],
+	"一塁・左中間ライナー": [1, Vector3(14, 348, 12)],
+}
+
 @export_range(1.0, 64.0, 0.5, "or_greater") var batter_height := 28.0
 ## 本塁を原点とした球場座標での両足の中点。
 @export var batter_feet := Vector2(-18, -2)
@@ -82,6 +99,7 @@ var _cover_seconds: float
 var _carry_seconds: float
 var _covered := false
 var field_transform: Transform2D
+var _air_delay := INF
 var _advance := false
 var _leg_seconds: float
 var _second_target: Vector2
@@ -97,6 +115,7 @@ var _catcher: Infielder
 var _relay: Infielder
 
 @onready var pitcher: SpritePitcher = $Pitcher
+@onready var lead: BaseRunner = $BaseRunner
 @onready var batter: SpriteBatter = $Batter
 @onready var first_fielder: Infielder = $FirstFielder
 @onready var outfielders: Array[Infielder] = [$LeftFielder, $CenterFielder, $RightFielder]
@@ -116,6 +135,10 @@ var _relay: Infielder
 func _ready() -> void:
 	for label in TEST_SHOTS:
 		shot_select.add_item(label)
+	for label in RUNNER_TESTS:
+		shot_select.add_item(label)
+	shot_select.item_selected.connect(_place_runner)
+	ball.batted_ball_advanced.connect(_follow_ball)
 	pitcher.released.connect(ball.launch)
 	ball.advanced.connect(batter.follow_pitch)
 	ball.contact_reached.connect(batter.impact)
@@ -133,15 +156,29 @@ func _ready() -> void:
 	_update_layout()
 
 
+func _place_runner(index: int) -> void:
+	var label := shot_select.get_item_text(index)
+	var base: int = RUNNER_TESTS[label][0] if RUNNER_TESTS.has(label) else 0
+	lead.place(base, BASES)
+	lead.scale = Vector2.ONE * (batter_height / SpriteBatter.RUN_HEIGHT)
+
+
+func _follow_ball(elapsed: float, _duration: float) -> void:
+	if lead.visible:
+		lead.follow_ball(elapsed)
+
+
 func _plan_batted_ball(shot: Vector3) -> void:
 	first_fielder.starting_position = first_baseman.starting_position
 	var direction := Vector2.UP.rotated(deg_to_rad(-shot.x))
 	var earliest := INF
 	_catcher = null
+	_air_delay = INF
 	for fielder in fielders:
 		fielder.plan = BattedBall.new(direction, shot.y, ball.deceleration,
 				fielder.starting_position, fielder.move_speed, fielder.prepare_ms / 1000.0,
 				shot.z, fielder.reach_height)
+		_air_delay = minf(_air_delay, fielder.plan.air_delay)
 		if not fielder.plan.caught:
 			continue
 		# 同時に捕れるフライは、移動時間が短い野手を優先する。
@@ -182,22 +219,36 @@ func _return_seconds(target: Vector2) -> float:
 	return ball.flight.fielder_target.distance_to(target) / _catcher.return_speed
 
 
+func _return_eta(target: Vector2, cover_time := 0.0) -> float:
+	var ready := ball.flight.duration + _seconds(_catcher.catch_frame_ms)
+	return maxf(ready, cover_time) + _seconds(_catcher.windup_ms) + _return_seconds(target)
+
+
 func _plan_advance(speed: float) -> void:
 	_leg_seconds = run_seconds / speed
 	_advance = false
+	if lead.visible:
+		var extra_defense := 0.0
+		if _relay != null:
+			# 三塁・本塁への直送を仮定した判断用の時刻。返球先の選択は別途検証する。
+			var target := BASES[lead.start_base + 2]
+			extra_defense = _return_eta(target)
+		lead.plan(run_seconds, ball.flight.landing_time, _air_delay, extra_defense, advance_margin)
 	if _relay == null:
 		return
 	# インパクトを時刻ゼロとし、送球4コマ目のリリースまでを含める。
 	_runner_eta = batter.swing_remaining_seconds() + 2.0 * _leg_seconds
-	var ready := ball.flight.duration + _seconds(_catcher.catch_frame_ms)
 	# 逆側の内野手がベースの外野側で、走者と重ならない位置に入る。
 	var left := ball.flight.fielder_target.x <= 0.0
 	var cover: Infielder = $SecondBaseman if left else $Shortstop
 	_second_target = SECOND_BASE + Vector2(-11 if left else 11, -6)
 	_second_seconds = cover.starting_position.distance_to(_second_target) / cover.move_speed
-	var release := maxf(ready, _second_seconds) + _seconds(_catcher.windup_ms)
-	_defense_eta = release + _return_seconds(_second_target)
+	_defense_eta = _return_eta(_second_target, _second_seconds)
 	_advance = _runner_eta + advance_margin <= _defense_eta
+	if lead.visible:
+		# 先行走者が二塁を空けるまでは打者を二塁へ進めない。
+		var clear_time := lead.arrival_seconds - run_seconds / lead.speed_factor
+		_advance = _advance and lead.destination > 2 and _runner_eta > clear_time + advance_margin
 	if _advance:
 		_relay = cover
 		_relay.plan = null
@@ -256,9 +307,12 @@ func _on_pitch_button_pressed() -> void:
 	pitch_button.disabled = true
 	shot_select.disabled = true
 	var label := shot_select.get_item_text(shot_select.selected)
-	_plan_batted_ball(TEST_SHOTS[label])
+	_place_runner(shot_select.selected)
+	_plan_batted_ball(RUNNER_TESTS[label][1] if RUNNER_TESTS.has(label) else TEST_SHOTS[label])
 	_plan_first_base()
 	_plan_advance(batter.speed_factor * float(TEST_SPEEDS.get(label, 1.0)))
+	batter.destination = 2 if _advance else 1
+	batter.arrival_seconds = batter.swing_remaining_seconds() + _leg_seconds * batter.destination
 	_update_layout()
 	_runner_frame = -1
 	_catch_frame = -1
@@ -271,9 +325,20 @@ func _on_pitch_button_pressed() -> void:
 			await ball.batted_ball_stopped
 		if _catcher.is_playing():
 			await _catcher.animation_finished
+		batter.run_state = SpriteBatter.RunState.OUT
+		batter.arrival_seconds = -1.0
 		result.text = "アウト"
 	else:
 		await _finish_grounder()
+	if lead.visible:
+		if batter.run_state == SpriteBatter.RunState.OUT:
+			batter.hide()
+		if lead.run_state not in [SpriteBatter.RunState.SAFE, SpriteBatter.RunState.SCORED]:
+			await lead.settled
+		var note: String = ["", "", "二塁へ", "三塁へ", "1点"][lead.destination]
+		if lead.destination == lead.start_base:
+			note = "帰塁"
+		result.text += "・" + note
 	result.show()
 	await get_tree().create_timer(2.0).timeout
 	result.hide()
@@ -291,7 +356,9 @@ func _on_pitch_button_pressed() -> void:
 	_relay = null
 	_run = null
 	_advance = false
+	batter.show()
 	batter.reset_stance()
+	_place_runner(shot_select.selected)
 	batter.scale = Vector2.ONE * (batter_height / SpriteBatter.STANDING_HEIGHT)
 	_set_run_progress(0.0)
 	pitcher.stop()
@@ -299,6 +366,7 @@ func _on_pitch_button_pressed() -> void:
 
 
 func _start_runner() -> void:
+	batter.run_state = SpriteBatter.RunState.RUNNING
 	batter.start_running()
 	batter.scale = Vector2.ONE * (batter_height / SpriteBatter.RUN_HEIGHT)
 	_set_run_progress(0.0)
@@ -310,6 +378,7 @@ func _start_runner() -> void:
 
 func _finish_grounder() -> void:
 	await _run.finished
+	batter.run_state = SpriteBatter.RunState.SAFE
 	if pitcher.is_playing():
 		await pitcher.animation_finished
 	if not ball.flight.caught:
@@ -329,12 +398,19 @@ func _finish_grounder() -> void:
 	if _catcher != null and _catcher.is_playing():
 		await _catcher.animation_finished
 	if ball.flight.caught:
-		result.text = "アウト" if _catch_frame < _runner_frame else "セーフ"
+		if _catch_frame < _runner_frame:
+			batter.run_state = SpriteBatter.RunState.OUT
+		result.text = "アウト" if batter.run_state == SpriteBatter.RunState.OUT else "セーフ"
 	else:
 		result.text = "落下" if ball.flight.landing_time > 0.0 else "内野を抜けた"
 
 
 func _on_batted_ball_stopped() -> void:
+	if lead.visible:
+		if ball.flight.caught_in_air:
+			lead.return_to_base(ball.flight.duration)
+		else:
+			lead.follow_ball(ball.flight.duration)
 	if not ball.flight.caught:
 		for fielder in fielders:
 			fielder.approach(ball.flight.duration, ball.flight.duration)
@@ -386,7 +462,7 @@ func _set_run_progress(progress: float) -> void:
 	if progress >= 1.0 and _run_progress < 1.0:
 		_runner_frame = Engine.get_process_frames()
 	if _advance and progress >= 1.0 and _run_progress < 1.0:
-		batter.face_second()
+		batter.face_left(true)
 	_run_progress = progress
 	var start := field_transform * batter_feet
 	var first := field_transform * FIRST_BASE
@@ -419,6 +495,7 @@ func _update_layout() -> void:
 	var zoom := minf(size.x / width, size.y / height)
 	var home := size * 0.5 + Vector2.DOWN * (CENTER_DISTANCE * 0.5 - 30.0) * DEPTH_SCALE * zoom
 	field_transform = Transform2D(0.0, Vector2(zoom, zoom * DEPTH_SCALE), 0.0, home)
+	lead.set_layout(field_transform)
 	pitcher.position = field_transform * (Vector2.UP * MOUND_DISTANCE)
 	_set_run_progress(_run_progress)
 	var hand := pitcher.transform * (pitcher.release_point + pitcher.offset)

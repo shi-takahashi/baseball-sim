@@ -10,6 +10,8 @@ const GRAVITY := 135.0
 # 接地後は水平速度の一部を残してゴロと同じ減速を適用する。
 const LANDING_RETENTION := 0.55
 
+# 打球が届く高さにある間の、野手の到着遅れの最小値（秒）。
+var air_delay := INF
 var landing_time := 0.0
 var caught_in_air := false
 var _vertical_speed := 0.0
@@ -45,6 +47,8 @@ func _init(direction: Vector2, speed: float, deceleration: float,
 		var travel := distance / move_speed
 		if height_at(t) > reach_height:
 			continue
+		if t < landing_time:
+			air_delay = minf(air_delay, travel + prepare_seconds - t)
 		# 接地時刻そのものはノーバウンド捕球に含めない。
 		if travel + prepare_seconds <= t:
 			caught_in_air = t < landing_time
