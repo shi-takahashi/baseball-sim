@@ -2,6 +2,7 @@ extends "res://batter.gd"
 
 signal settled
 
+const RunningPlan = preload("res://running_plan.gd")
 const PlayInput = preload("res://play_input.gd")
 # 空中の打球では塁間の3割まで出て捕球・落下を待つ。
 const LEAD := PlayInput.LEAD
@@ -11,16 +12,16 @@ const LEAD := PlayInput.LEAD
 @export_range(0.0, 5.0, 0.1) var quick_ball_seconds := 2.5
 ## 全野手がこの秒数以上遅れる見込みなら、落下を待たずに進む。
 @export_range(0.1, 2.0, 0.05) var clear_gap_seconds := 0.5
-var _commit_time := 0.0
+var _plan: RunningPlan.Runner
 var start_base := 0
 var progress := 0.0
 var _bases: Array[Vector2]
 var _field: Transform2D
-var _leg: float
 var _motion: Tween
 
 
 func place(base: int, bases: Array[Vector2]) -> void:
+	_plan = null
 	start_base = base
 	_bases = bases
 	destination = base
@@ -40,43 +41,33 @@ func set_layout(field: Transform2D) -> void:
 		_move(progress)
 
 
-func plan(play_input: PlayInput, landing: float, air_delay: float,
-		extra_defense: float) -> void:
-	var params := play_input.parameters
-	_leg = params.run_seconds / play_input.lead_speed
-	_commit_time = landing
-	if landing <= params.quick_ball_seconds and air_delay >= params.clear_gap_seconds:
-		_commit_time = minf(params.read_seconds, landing)
-	# 見極め中もリードできるため、実際に停止する時間だけ加算する。
-	var delay := maxf(0.0, _commit_time - LEAD * _leg)
-	var extra := delay + 2.0 * _leg + params.advance_margin <= extra_defense
-	destination = play_input.start_base + (2 if extra else 1)
-	arrival_seconds = delay + (destination - play_input.start_base) * _leg
+func apply_plan(plan: RunningPlan.Runner) -> void:
+	_plan = plan
+	destination = plan.destination
+	arrival_seconds = plan.arrival_s
 
 
 func follow_ball(elapsed: float) -> void:
-	if run_state == RunState.WAITING and _commit_time > 0.0:
+	if run_state == RunState.WAITING and _plan.commit_s > 0.0:
 		run_state = RunState.LEADING
 		play(&"run")
-	if run_state == RunState.LEADING and elapsed < _commit_time:
-		_move(minf(elapsed / _leg, LEAD))
+	if run_state == RunState.LEADING and elapsed < _plan.commit_s:
+		_move(_plan.progress_at(elapsed))
 		if progress >= LEAD:
 			pause()
 	elif run_state in [RunState.WAITING, RunState.LEADING]:
-		_run_to(float(destination - start_base))
+		_run_to(float(destination - start_base), progress)
 
 
-func return_to_base(elapsed: float) -> void:
-	destination = start_base
-	arrival_seconds = elapsed + progress * _leg
-	_run_to(0.0)
+func return_to_base() -> void:
+	_run_to(0.0, _plan.return_progress)
 
 
-func _run_to(goal: float) -> void:
+func _run_to(goal: float, from_progress: float) -> void:
 	run_state = RunState.RETURNING if goal == 0.0 else RunState.RUNNING
 	play(&"run")
 	_motion = create_tween()
-	_motion.tween_method(_move, progress, goal, absf(goal - progress) * _leg)
+	_motion.tween_method(_move, from_progress, goal, absf(goal - from_progress) * _plan.leg_s)
 	await _motion.finished
 	pause()
 	run_state = RunState.SCORED if destination == 4 else RunState.SAFE

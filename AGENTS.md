@@ -125,7 +125,7 @@
 ### 本実装の直近の目標
 
 - 本実装に向けた基本設計・開発方針の検討を完了した。直近の目標はシミュレーション処理と画面再生処理の分離。既存試合画面を維持し、技術検証の計算ロジックと調整値を原則引き継いで段階的に進める。
-- 移行段階1〜3で55条件の回帰基準を保存し、計算用入力・動作時間・打球軌道・捕球者選択を分離した。シーン不要の打球・捕球テストは `bash tests/regression.sh check-fielding` で実行する。通常の比較は `bash tests/regression.sh`、入力と表示時間からの独立性の確認は `bash tests/regression.sh check-input` で実行する。移行段階1〜8の進捗と完了条件は[開発計画](docs/development_plan.md)で管理する。
+- 移行段階1〜4で55条件の回帰基準を保存し、計算用入力・動作時間・打球軌道・捕球者選択・走塁判断を分離した。シーン不要の打球・捕球テストは `bash tests/regression.sh check-fielding`、走塁テストは `bash tests/regression.sh check-running` で実行する。通常の比較は `bash tests/regression.sh`、入力と表示時間からの独立性の確認は `bash tests/regression.sh check-input` で実行する。移行段階1〜8の進捗と完了条件は[開発計画](docs/development_plan.md)で管理する。
 - 選手データモデルとシミュレーションエンジンの開発を重視し、試合・シーズンのシミュレーション、統計集計、バランス検証を段階的に進める。本格的な UI や選手エディットは基盤の開発状況に応じて実装する。
 
 ### 目視確認で判明した本実装時の改善項目

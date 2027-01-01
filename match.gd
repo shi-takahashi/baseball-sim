@@ -9,6 +9,7 @@ const BaseRunner = preload("res://base_runner.gd")
 const SpriteBatter = preload("res://batter.gd")
 const Infielder = preload("res://infielder.gd")
 const FirstBaseman = preload("res://first_baseman.gd")
+const RunningPlan = preload("res://running_plan.gd")
 const FieldingPlan = preload("res://fielding_plan.gd")
 const PitchBall = preload("res://ball.gd")
 
@@ -133,9 +134,8 @@ var _next_throw: ThrowPlan
 var _active: ThrowPlan
 var _defense_done := false
 var field_transform: Transform2D
-var _air_delay := INF
+var _running: RunningPlan
 var _advance := false
-var _leg_seconds: float
 var _run: Tween
 var _run_progress := 0.0
 var _catcher: Infielder
@@ -219,11 +219,9 @@ func build_play_input(label: String) -> PlayInput:
 	return play
 
 
-func _plan_batted_ball(play: PlayInput) -> void:
-	var result_plan := FieldingPlan.new(play)
+func _plan_batted_ball(play: PlayInput, result_plan: FieldingPlan) -> void:
 	first_fielder.starting_position = play.fielders[first_fielder.name].start
 	ball.flight = result_plan.flight
-	_air_delay = result_plan.air_delay
 	_catcher = null
 	for fielder in fielders:
 		fielder.plan = result_plan.moves.get(fielder.name)
@@ -286,10 +284,7 @@ func _candidate(play: PlayInput, base: int, previous: ThrowPlan = null) -> Throw
 	return option
 
 
-func _plan_play(play: PlayInput) -> void:
-	var params := play.parameters
-	_leg_seconds = params.run_seconds / play.batter_speed
-	_advance = false
+func _plan_play(play: PlayInput, field: FieldingPlan) -> void:
 	_outs = play.starting_outs
 	_next_throw = null
 	_active = null
@@ -297,40 +292,35 @@ func _plan_play(play: PlayInput) -> void:
 	_receiver = first_baseman
 	_throw = null
 	var outfield := _catcher in outfielders and not ball.flight.caught_in_air
+	var first: ThrowPlan
+	var second: ThrowPlan
 	var extra: ThrowPlan
-	if play.start_base > 0:
-		if outfield:
+	var forecasts := {}
+	if _catcher != null and not field.flight.caught_in_air:
+		first = _candidate(play, 1)
+		second = _candidate(play, 2)
+		forecasts.first = first.eta
+		forecasts.second = second.eta
+		if play.start_base > 0 and outfield:
 			extra = _candidate(play, play.start_base + 2)
-		lead.plan(play, ball.flight.landing_time, _air_delay,
-				extra.eta if extra != null else 0.0)
-	if _catcher == null or ball.flight.caught_in_air:
+			forecasts.extra = extra.eta
+
+	_running = RunningPlan.new(play, field, forecasts)
+	batter.destination = _running.batter.destination
+	batter.arrival_seconds = _running.batter.arrival_s
+	_advance = batter.destination == 2
+	if _running.lead != null:
+		lead.apply_plan(_running.lead)
+	if first == null:
 		return
 
-	# 各塁への直送を仮定して進塁を予測し、同じ候補から最初の送球先を選ぶ。
-	var first := _candidate(play, 1)
-	var second := _candidate(play, 2)
-	var batter_first := params.run_delay + _leg_seconds
-	var batter_second := batter_first + _leg_seconds
-	var lead_next := lead.arrival_seconds
-	if play.start_base > 0 and lead.destination == play.start_base + 2:
-		lead_next -= params.run_seconds / play.lead_speed
-	if outfield:
-		_advance = batter_second + params.advance_margin <= second.eta
-		if play.start_base > 0:
-			_advance = _advance and lead.destination > 2 and batter_second > lead_next + params.advance_margin
-
-	# フォースアウトは先行走者を優先。同時ならセーフ。
+	# 走塁予測と同じ直送候補を使い、送球先は従来どおりここで決める。
+	var lead_next := _running.lead_next_s
 	if second.beats_force(lead_next):
-		# 二塁でフォースアウトになる走者は三塁へ走り続けない。
-		lead.destination = 2
-		lead.arrival_seconds = lead_next
-		_advance = false
 		_throw = second
-	elif first.beats_force(batter_first) or not outfield:
-		_advance = false
+	elif first.beats_force(_running.batter_first_s) or not outfield:
 		_throw = first
-	elif extra != null and lead.destination < extra.base:
-		# 先行走者が自重した塁への返球で追加進塁を抑える。
+	elif extra != null and _running.lead.destination < extra.base:
 		_throw = extra
 	else:
 		_throw = second
@@ -369,10 +359,9 @@ func _cover(plan: ThrowPlan) -> void:
 
 
 func _prepare_play(play: PlayInput) -> void:
-	_plan_batted_ball(play)
-	_plan_play(play)
-	batter.destination = 2 if _advance else 1
-	batter.arrival_seconds = play.parameters.run_delay + _leg_seconds * batter.destination
+	var field := FieldingPlan.new(play)
+	_plan_batted_ball(play, field)
+	_plan_play(play, field)
 
 
 func _on_pitch_button_pressed() -> void:
@@ -432,6 +421,7 @@ func _on_pitch_button_pressed() -> void:
 	_active = null
 	plate_cover.reset_stance()
 	_run = null
+	_running = null
 	_advance = false
 	batter.show()
 	batter.reset_stance()
@@ -449,7 +439,7 @@ func _start_runner() -> void:
 	_set_run_progress(0.0)
 	_run = create_tween()
 	var legs := 2.0 if _advance else 1.0
-	_run.tween_method(_set_run_progress, 0.0, legs, _leg_seconds * legs)
+	_run.tween_method(_set_run_progress, 0.0, legs, _running.batter.leg_s * legs)
 	_run.finished.connect(batter.pause)
 
 
@@ -484,12 +474,11 @@ func _finish_grounder() -> void:
 
 
 func _on_batted_ball_stopped() -> void:
-	if lead.visible:
-		if ball.flight.caught_in_air:
-			if _outs == 2:
-				lead.stop_running(false)
-			else:
-				lead.return_to_base(ball.flight.duration)
+	if _running.lead != null:
+		if is_finite(_running.lead.stop_s):
+			lead.stop_running(false)
+		elif is_finite(_running.lead.return_s):
+			lead.return_to_base()
 		else:
 			lead.follow_ball(ball.flight.duration)
 	if not ball.flight.caught:

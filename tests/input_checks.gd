@@ -42,11 +42,22 @@ func _select(game: Game, index: int) -> PlayInput:
 
 
 func run(game: Game, ids: Dictionary, baseline: Dictionary) -> void:
+	var fixture: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/throw_forecasts.json"))
+	var comparison := preload("res://tests/comparison.gd").new()
 	var standard := {}
 	for id in ids:
 		var play := _select(game, ids[id])
 		_compare(id, BaselineInput.from_baseline(baseline.cases[id].input, baseline.settings), play)
 		standard[id] = _predict(game, play)
+		# 移行段階5まで単体テストに渡す直送予測を、標準設定の現行候補と照合する。
+		var row := {}
+		if game._catcher != null and not game.ball.flight.caught_in_air:
+			row.first = game._candidate(play, 1).eta
+			row.second = game._candidate(play, 2).eta
+			if play.start_base > 0 and game._catcher in game.outfielders:
+				row.extra = game._candidate(play, play.start_base + 2).eta
+		comparison.compare(id + ".forecasts", fixture.cases[id], row)
+	errors.append_array(comparison.differences)
 
 	for pair in [["run_delay", "batter"], ["prepare", "catch"], ["after_catch", "throw"],
 			["windup", "throw"], ["transfer", "relay"]]:
