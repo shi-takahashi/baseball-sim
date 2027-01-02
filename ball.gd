@@ -75,28 +75,21 @@ func launch() -> void:
 
 
 func _process(delta: float) -> void:
-	if _phase == Phase.THROW:
-		_move_throw(delta)
-		return
-	if _phase == Phase.BATTED:
-		_move_batted_ball(delta)
-		return
-
 	_elapsed += delta
 	var progress := minf(_elapsed * 1000.0 / travel_ms, 1.0)
 	position = _start.lerp(_contact, progress)
 	if progress >= 1.0:
 		_elapsed = 0.0
-		_phase = Phase.BATTED
+		set_process(false)
 		contact_reached.emit()
-		_move_batted_ball(0.0)
 	else:
 		advanced.emit(progress)
 
 
-func _move_batted_ball(delta: float) -> void:
-	_elapsed += delta
-	var t := minf(_elapsed / flight.duration, 1.0)
+func sample_batted(seconds: float) -> void:
+	_phase = Phase.BATTED
+	_elapsed = minf(seconds, flight.duration)
+	show()
 	var moving_time := minf(flight.duration, flight.stop_time)
 	var motion := minf(_elapsed / moving_time, 1.0)
 	# 打球計算は球場座標で行い、バットとグラブの画像位置との差だけを描画時に補う。
@@ -117,11 +110,6 @@ func _move_batted_ball(delta: float) -> void:
 		position = _field * point + (_contact - _field.origin).lerp(_glove_offset, blend)
 		_height = _bounce_height_at(motion, bounce_count)
 	queue_redraw()
-	if t >= 1.0:
-		set_process(false)
-		batted_ball_stopped.emit()
-	else:
-		batted_ball_advanced.emit(_elapsed, flight.duration)
 
 
 func _bounce_height_at(t: float, count: int) -> float:
@@ -144,24 +132,11 @@ func set_throw_path(hand: Vector2, glove: Vector2,
 	_throw_heights = Vector2(from_y - hand.y, to_y - glove.y)
 
 
-func start_throw() -> void:
+func sample_throw(t: float) -> void:
 	_phase = Phase.THROW
-	_elapsed = 0.0
 	show()
-	set_process(true)
-	_move_throw(0.0)
-
-
-func _move_throw(delta: float) -> void:
-	_elapsed += delta
-	var t := minf(_elapsed / _throw_seconds, 1.0)
 	# 影は地面を直進し、白球だけを手元・グラブの高さと弧の分だけ浮かせる。
 	var height := lerpf(_throw_heights.x, _throw_heights.y, t)
 	position = _release.lerp(_glove, t) + Vector2.DOWN * height
 	_height = height + 4.0 * throw_arc_px * t * (1.0 - t)
 	queue_redraw()
-	if t >= 1.0:
-		set_process(false)
-		throw_arrived.emit()
-	else:
-		throw_advanced.emit(t)

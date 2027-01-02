@@ -59,7 +59,6 @@ func _ready() -> void:
 		var texture: Texture2D = load("res://assets/sprites/fielder_throw/throw_%02d.png" % (i + 1))
 		var ms := windup_ms[i] if i < 3 else follow_through_ms[i - 3]
 		sprite_frames.add_frame(&"throw", texture, maxi(1, ms))
-	frame_changed.connect(_on_frame_changed)
 	reset_stance()
 
 
@@ -136,12 +135,6 @@ func catch_ball() -> void:
 func throw_ball(left := false) -> void:
 	_face_left(left)
 	play(&"throw")
-
-
-func _on_frame_changed() -> void:
-	if animation == &"throw" and frame == 3 and has_ball:
-		has_ball = false
-		throw_released.emit()
 
 
 func set_carry_target(target: Vector2) -> void:

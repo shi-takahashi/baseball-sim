@@ -17,6 +17,7 @@ func _init(game: MatchScene) -> void:
 	scene.ball.contact_reached.connect(_impact)
 	scene.ball.batted_ball_stopped.connect(_stop)
 	scene.ball.throw_arrived.connect(_arrive)
+	scene.frame_sampled.connect(sample)
 	scene.result.visibility_changed.connect(_result)
 	scene.lead.settled.connect(_settled)
 	for player in scene.fielders:

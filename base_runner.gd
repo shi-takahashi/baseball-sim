@@ -31,8 +31,9 @@ func place(base: int, bases: Array[Vector2]) -> void:
 	run_state = RunState.WAITING
 	visible = base > 0
 	if visible:
-		start_running()
 		pause()
+		animation = &"run"
+		offset = -RUN_FEET
 		frame = 0
 		_move(0.0)
 

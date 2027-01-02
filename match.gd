@@ -2,7 +2,17 @@ extends Control
 
 const PlayLabel = preload("res://play_label.gd")
 
-signal defense_finished
+signal frame_sampled
+signal event_played(event: Dictionary)
+
+const Pose = preload("res://playback_pose.gd")
+
+@export_range(0.1, 8.0) var playback_speed := 1.0
+var playback_s := 0.0
+var _elapsed_s := 0.0
+var _event_index := 0
+var _playing := false
+var _hold := 0.0
 
 const PlayData = preload("res://play_data.gd")
 const DefensePlan = preload("res://defense_plan.gd")
@@ -125,12 +135,10 @@ var _outs: int
 var _throw: ThrowPlayback
 var _next_throw: ThrowPlayback
 var _active: ThrowPlayback
-var _defense_done := false
 var field_transform: Transform2D
 var _defense: DefensePlan
 var _running: RunningPlan
 var _advance := false
-var _run: Tween
 var _run_progress := 0.0
 var _catcher: Infielder
 
@@ -158,20 +166,9 @@ func _ready() -> void:
 	for label in RUNNER_TESTS:
 		shot_select.add_item(label)
 	shot_select.item_selected.connect(_place_runner)
-	ball.batted_ball_advanced.connect(_follow_ball)
 	pitcher.released.connect(ball.launch)
 	ball.advanced.connect(batter.follow_pitch)
-	ball.contact_reached.connect(batter.impact)
-	for fielder in fielders:
-		ball.batted_ball_advanced.connect(fielder.approach)
-		fielder.throw_released.connect(ball.start_throw)
-	ball.contact_reached.connect(_start_cover)
-	ball.batted_ball_stopped.connect(_on_batted_ball_stopped)
-	ball.throw_advanced.connect(func(t: float) -> void:
-		if _active.data.base == 1:
-			_receiver.follow_throw(t)
-	)
-	ball.throw_arrived.connect(_on_throw_arrived)
+	ball.contact_reached.connect(_begin_timeline)
 	resized.connect(_update_layout)
 	_update_layout()
 
@@ -182,11 +179,6 @@ func _place_runner(index: int) -> void:
 	lead.place(base, BASES)
 	plate_cover.visible = base == 2
 	lead.scale = Vector2.ONE * (batter_height / SpriteBatter.RUN_HEIGHT)
-
-
-func _follow_ball(elapsed: float, _duration: float) -> void:
-	if lead.visible:
-		lead.follow_ball(elapsed)
 
 
 func build_play_input(label: String) -> PlayInput:
@@ -225,36 +217,19 @@ func _playback(data: DefensePlan.Throw) -> ThrowPlayback:
 	return playback
 
 
-func _start_cover() -> void:
-	if _catcher == first_fielder:
-		first_baseman.hide()
-		first_fielder.show()
-	if _throw != null:
-		_cover(_throw)
-	if _next_throw != null:
-		_cover(_next_throw)
-
-
-func _cover(plan: ThrowPlayback) -> void:
-	if plan.data.first_play == FirstPlay.CARRY:
-		return
-	if plan.cover != null:
-		await plan.cover.cover_base(plan.data.cover_time)
-	else:
-		if plan.data.first_play == FirstPlay.PITCHER_COVER:
-			pitcher.hide()
-			pitcher_cover.show()
-		await _receiver.cover_base(plan.data.cover_time)
-	plan.covered = true
-	plan.cover_ready.emit()
-
-
 func _prepare_play(play: PlayInput) -> void:
-	_play = PlayData.new(play)
+	_bind_play(PlayData.new(play))
+
+
+func _bind_play(data: PlayData) -> void:
+	_play = data
+	first_fielder.starting_position = first_baseman.starting_position
 	var field := _play.field
 	_defense = _play.defense
 	_running = _defense.running
-	first_fielder.starting_position = play.fielders[first_fielder.name].start
+	lead.scale = Vector2.ONE * (batter_height / SpriteBatter.RUN_HEIGHT)
+	lead.place(_running.lead.start_base if _running.lead != null else 0, BASES)
+	plate_cover.visible = lead.start_base == 2
 	ball.flight = field.flight
 	_catcher = null
 	for fielder in fielders:
@@ -267,50 +242,288 @@ func _prepare_play(play: PlayInput) -> void:
 	_advance = batter.destination == 2
 	if _running.lead != null:
 		lead.apply_plan(_running.lead)
-	_outs = play.starting_outs
-	_defense_done = false
+	_outs = data.starting_outs
 	_receiver = first_baseman
 	_throw = _playback(_defense.selected)
 	_next_throw = _playback(_defense.relay)
 	_active = _throw
+	_update_layout()
 
 
 func _on_pitch_button_pressed() -> void:
 	pitch_button.disabled = true
 	shot_select.disabled = true
-	var label := shot_select.get_item_text(shot_select.selected)
 	_place_runner(shot_select.selected)
-	_prepare_play(build_play_input(label))
-	_update_layout()
+	_prepare_play(build_play_input(shot_select.get_item_text(shot_select.selected)))
 	pitcher.play()
-	await batter.animation_finished
-	if not (ball.flight.caught_in_air and _catcher != null and _catcher.has_ball):
-		_start_runner()
-	if ball.flight.caught_in_air:
-		if ball.is_processing():
-			await ball.batted_ball_stopped
-		if _catcher.is_playing():
-			await _catcher.animation_finished
-		batter.arrival_seconds = -1.0
+
+
+# 同じ計算結果を再利用する入口。投球前演出は省略する。
+func replay(data: PlayData, speed := 1.0, skip := false) -> void:
+	reset_playback()
+	pitch_button.disabled = true
+	shot_select.disabled = true
+	_bind_play(data)
+	playback_speed = speed if speed > 0.0 else 1.0
+	if skip:
+		_event_index = data.timeline.events.size()
+		playback_s = data.end_s
+		if data.holder != &"":
+			get_node(NodePath(data.holder)).has_ball = true
+		# 経過イベントやアニメーションを流さず、最終姿勢だけを反映する。
+		_set_roles()
+		_elapsed_s = _tail_end()
+		batter.visible = data.states.Batter == "SAFE" or (ball.flight.caught_in_air and _running.lead == null)
+		lead.visible = data.states.get("BaseRunner") in ["SAFE", "SCORED"] and data.outs < 3
+		_sample_frame()
+		_show_result()
 	else:
-		await _finish_grounder()
-	# 再生完了を待つだけで、判定は打球発生前に計算済み。
+		_begin_timeline()
+
+
+func _begin_timeline() -> void:
+	playback_s = 0.0
+	_event_index = 0
+	_elapsed_s = 0.0
+	batter.pause()
+	_playing = true
+	advance_playback(0.0)
+
+
+func _process(delta: float) -> void:
+	if _playing:
+		advance_playback(delta)
+	elif result.visible:
+		_hold -= delta
+		if _hold <= 0.0:
+			reset_playback()
+
+
+func advance_playback(delta: float) -> void:
+	if not _playing:
+		return
+	_elapsed_s += delta * playback_speed
+	# 固定刻みの加算誤差で境界が1フレーム遅れないようにする。
+	playback_s = minf(_elapsed_s + 1e-10, _play.end_s) if _elapsed_s > 0 else 0.0
+	var events := _play.timeline.events
+	while _event_index < events.size() and events[_event_index].t <= playback_s:
+		var event := events[_event_index]
+		_event_index += 1
+		_apply_event(event)
+		event_played.emit(event)
+	_sample_frame()
+	frame_sampled.emit()
+	# 捕球後の残りコマだけを表示する。計算時計は end_s で停止。
+	if playback_s >= _play.end_s and _elapsed_s + 1e-10 >= _tail_end():
+		_show_result()
+
+
+func _tail_end() -> float:
+	var until := _play.end_s
+	if ball.flight.caught_in_air:
+		var ms := _catcher.catch_frame_ms
+		until = maxf(until, ball.flight.duration + (ms.y + ms.z) / 1000.0)
+	for action in _play.actions:
+		if action.first_play == FirstPlay.CARRY:
+			continue
+		var sender := get_node(NodePath(action.sender)) as Infielder
+		var follow := sender.follow_through_ms
+		until = maxf(until, action.release + (follow.x + follow.y + follow.z) / 1000.0)
+		if action.base == 1:
+			var ms := _receiver.catch_frame_ms
+			until = maxf(until, action.eta + (ms.z + ms.w) / 1000.0)
+	return until
+
+
+func _set_roles() -> void:
+	for player in fielders:
+		if player.plan != null:
+			player._face_left(player._moves_left())
+	if _catcher == first_fielder:
+		first_baseman.hide()
+		first_fielder.show()
+	if _receiver == pitcher_cover:
+		pitcher.hide()
+		pitcher_cover.show()
+
+
+func _apply_event(e: Dictionary) -> void:
+	match e.kind:
+		"impact":
+			_set_roles()
+		"covered":
+			var plan := _throw if _throw.data.base == e.base else _next_throw
+			plan.covered = true
+			plan.cover_ready.emit()
+		"catch", "pickup":
+			_catcher.has_ball = true
+			ball.hide()
+			ball.batted_ball_stopped.emit()
+		"ball_stop":
+			if not ball.flight.caught:
+				ball.batted_ball_stopped.emit()
+		"release":
+			_active = _throw if _throw.data.base == e.base else _next_throw
+			_active.sender.has_ball = false
+			_active.sender.throw_released.emit()
+		"receive":
+			ball.hide()
+			if _active.cover != null:
+				_active.cover.receive_return()
+			else:
+				_receiver.has_ball = true
+			ball.throw_arrived.emit()
+		"touch":
+			if e.actor == "FirstFielder":
+				_throw.covered = true
+		"out":
+			_outs += 1
+			if e.actor == PlayData.LEAD:
+				lead.hide()
+			elif not ball.flight.caught_in_air:
+				batter.hide()
+		"stop", "safe", "score":
+			var runner: SpriteBatter = lead if e.actor == PlayData.LEAD else batter
+			runner.run_state = SpriteBatter.RunState[_play.states[e.actor]]
+			if runner == lead and e.kind != "stop":
+				lead.motion_finished = true
+				lead.settled.emit()
+			if _outs == 3:
+				lead.hide()
+				if e.kind == "stop" and runner.run_state != SpriteBatter.RunState.OUT:
+					runner.hide()
+
+
+func _sample_frame() -> void:
+	var t := playback_s
+	var flight := ball.flight
+	if t < flight.duration or not flight.caught:
+		ball.sample_batted(t)
+	for player in fielders:
+		if player.plan != null and (t < flight.duration or not player.plan.caught):
+			player.approach(minf(t, flight.duration), flight.duration)
+	if flight.caught and t >= flight.duration:
+		_catcher.position = _catcher.catch_position
+		var ms := _catcher.catch_frame_ms
+		var elapsed := _elapsed_s - flight.duration
+		if flight.caught_in_air:
+			var duration := (ms.y + ms.z) / 1000.0
+			Pose.pose(_catcher, &"default", 6, 2, elapsed / duration)
+			if _running.lead != null and elapsed + 1e-10 >= duration:
+				batter.hide()
+		elif t < _throw.data.ready + _throw.data.wait_before_throw:
+			Pose.pose(_catcher, &"default", 5, 3, elapsed / (_throw.data.ready - flight.duration))
+	for span in _play.timeline.segments:
+		if span.start > t:
+			break
+		var progress := clampf((t - span.start) / (span.end - span.start), 0.0, 1.0)
+		match span.kind:
+			"chase":
+				if t <= span.end:
+					var fielder := get_node(NodePath(span.actor)) as Infielder
+					fielder.position = field_transform * span.origin.lerp(span.target, progress)
+			"cover":
+				var player := get_node(NodePath(span.actor))
+				if player is FirstBaseman:
+					Pose.first_cover(player, minf(t / _first_cover_time(), 1.0), t)
+				else:
+					var fielder := player as Infielder
+					fielder.position = field_transform * span.origin.lerp(span.target, progress)
+					if progress < 1.0:
+						Pose.move(fielder, span.target.x < span.origin.x, t)
+					else:
+						fielder.animation = &"default"
+						fielder.frame = 6 if fielder.has_ball else 0
+			"carry":
+				first_fielder.position = field_transform * span.origin.lerp(span.target, progress)
+				if progress < 1.0:
+					Pose.move(first_fielder, span.target.x < span.origin.x, t - span.start)
+				else:
+					first_fielder.animation = &"default"
+					first_fielder.frame = 7
+			"throw":
+				if t < span.end:
+					_set_throw_path(_active)
+					ball.sample_throw(progress)
+	for action in _play.actions:
+		if action.first_play != FirstPlay.CARRY:
+			_sample_throw(_throw if action == _throw.data else _next_throw)
+	_sample_runners(t)
+
+
+func _first_cover_time() -> float:
+	return _throw.data.cover_time if _throw.data.base == 1 else _next_throw.data.cover_time
+
+
+func _sample_throw(plan: ThrowPlayback) -> void:
+	var action := plan.data
+	var start := action.ready + action.wait_before_throw
+	if playback_s < start:
+		return
+	var left := action.target.x < action.origin.x
+	plan.sender._face_left(left)
+	if plan.cover != null and playback_s >= action.cover_time:
+		plan.cover.face_return(not left)
+	if playback_s < action.release:
+		Pose.pose(plan.sender, &"throw", 0, 3, (playback_s - start) / (action.release - start))
+		return
+	var ms := plan.sender.follow_through_ms
+	Pose.pose(plan.sender, &"throw", 3, 3, (_elapsed_s - action.release) * 1000 / (ms.x + ms.y + ms.z))
+	if action.base == 1 and playback_s >= action.cover_time:
+		if playback_s < action.eta:
+			_receiver.follow_throw((playback_s - action.release) / action.travel)
+		else:
+			_receiver.frame = 2 if _elapsed_s < action.eta + _receiver.catch_frame_ms.z / 1000.0 else 3
+
+
+func _sample_runners(t: float) -> void:
+	var time := minf(t, _play.stop_times[PlayData.BATTER])
+	if time < _running.batter.start_s:
+		Pose.pose(batter, &"default", 5, 3, time / _running.batter.start_s)
+	else:
+		if t < _play.stop_times[PlayData.BATTER]:
+			batter.run_state = SpriteBatter.RunState.RUNNING
+		Pose.run(batter, time - _running.batter.start_s)
+		_set_run_progress(_running.batter.progress_at(time))
+	if _running.lead != null:
+		time = minf(t, _play.stop_times[PlayData.LEAD])
+		var plan := _running.lead
+		if time < _play.stop_times[PlayData.LEAD]:
+			if time >= plan.return_s:
+				lead.run_state = SpriteBatter.RunState.RETURNING
+			elif time < plan.commit_s:
+				lead.run_state = SpriteBatter.RunState.LEADING
+			else:
+				lead.run_state = SpriteBatter.RunState.RUNNING
+		var progress := plan.progress_at(time)
+		var distance := 2 * plan.return_progress - progress if time >= plan.return_s else progress
+		Pose.run(lead, distance * plan.leg_s)
+		lead._move(progress)
+		if is_finite(plan.return_s) and time >= plan.return_s:
+			lead.face_left(BASES[plan.start_base + 1].x > BASES[plan.start_base].x)
+
+
+func _show_result() -> void:
+	_playing = false
 	_outs = _play.outs
+	if ball.flight.caught_in_air:
+		batter.arrival_seconds = -1.0
 	batter.run_state = SpriteBatter.RunState[_play.states[PlayData.BATTER]]
-	if _outs >= 3 and lead.visible:
-		lead.stop_running(false)
-	if lead.visible:
-		if _play.out_times.has(PlayData.BATTER):
-			batter.hide()
-		if not lead.motion_finished and not _play.out_times.has(PlayData.LEAD):
-			await lead.settled
-		if _play.out_times.has(PlayData.LEAD):
-			lead.hide()
 	if _running.lead != null:
 		lead.run_state = SpriteBatter.RunState[_play.states[PlayData.LEAD]]
 	result.text = PlayLabel.format_result(_play)
+	_hold = 2.0
 	result.show()
-	await get_tree().create_timer(2.0).timeout
+
+
+func reset_playback() -> void:
+	_playing = false
+	playback_s = 0.0
+	_elapsed_s = 0.0
+	_event_index = 0
+	_hold = 0.0
+	ball.set_process(false)
+	ball.flight = null
 	result.hide()
 	ball.hide()
 	shot_select.disabled = false
@@ -326,8 +539,9 @@ func _on_pitch_button_pressed() -> void:
 	_throw = null
 	_next_throw = null
 	_active = null
+	_receiver = first_baseman
+	_outs = starting_outs
 	plate_cover.reset_stance()
-	_run = null
 	_play = null
 	_defense = null
 	_running = null
@@ -341,114 +555,12 @@ func _on_pitch_button_pressed() -> void:
 	pitch_button.disabled = false
 
 
-func _start_runner() -> void:
-	batter.run_state = SpriteBatter.RunState.RUNNING
-	batter.start_running()
-	batter.scale = Vector2.ONE * (batter_height / SpriteBatter.RUN_HEIGHT)
-	_set_run_progress(0.0)
-	_run = create_tween()
-	var legs := 2.0 if _advance else 1.0
-	_run.tween_method(_set_run_progress, 0.0, legs, _running.batter.leg_s * legs)
-	_run.finished.connect(batter.pause)
-
-
-func _finish_grounder() -> void:
-	if _throw == null:
-		if ball.is_processing():
-			await ball.batted_ball_stopped
-	elif not _defense_done:
-		await defense_finished
-	if _run.is_running():
-		await _run.finished
-	if pitcher.is_playing():
-		await pitcher.animation_finished
-	if _throw == null:
-		return
-	if _receiver.is_playing():
-		await _receiver.animation_finished
-	if _active.sender.is_playing():
-		await _active.sender.animation_finished
-
-
-func _on_batted_ball_stopped() -> void:
-	if _running.lead != null:
-		if is_finite(_running.lead.stop_s):
-			lead.stop_running(false)
-		elif is_finite(_running.lead.return_s):
-			lead.return_to_base()
-		else:
-			lead.follow_ball(ball.flight.duration)
-	if not ball.flight.caught:
-		for fielder in fielders:
-			fielder.approach(ball.flight.duration, ball.flight.duration)
-		return
-	_catcher.catch_ball()
-	ball.hide()
-	if ball.flight.caught_in_air:
-		if _run != null and _run.is_running():
-			_run.kill()
-			batter.pause()
-		return
-	await _catcher.animation_finished
-	if _throw.data.first_play == FirstPlay.CARRY:
-		await first_fielder.carry_to_base(_throw.data.travel)
-		_throw.covered = true
-		_show_resolution(_throw)
-	else:
-		_send(_throw)
-
-
-func _send(plan: ThrowPlayback) -> void:
-	_active = plan
-	if plan.data.base == 2:
-		if plan.data.wait_before_throw > 0.0:
-			await get_tree().create_timer(plan.data.wait_before_throw).timeout
-	elif not plan.covered:
-		await plan.cover_ready
-	if plan.cover != null:
-		plan.cover.face_return(plan.data.origin.x < plan.data.target.x)
-	_set_throw_path(plan)
-	plan.sender.throw_ball(plan.data.target.x < plan.data.origin.x)
-
-
-func _on_throw_arrived() -> void:
-	if not _active.covered:
-		await _active.cover_ready
-	ball.hide()
-	if _active.cover != null:
-		_active.cover.receive_return()
-	else:
-		_receiver.catch_ball()
-	_show_resolution(_active)
-
-
-func _show_resolution(plan: ThrowPlayback) -> void:
-	var id := PlayData.BATTER if plan.data.base == 1 else PlayData.LEAD
-	if _play.out_times.has(id):
-		if id == PlayData.LEAD:
-			lead.stop_running(true)
-		var relay := plan == _throw and _play.actions.size() == 2
-		if not relay and _play.outs == 3 and lead.visible:
-			lead.stop_running(false)
-		if id == PlayData.BATTER or (not relay and _play.outs == 3):
-			_run.kill()
-			batter.pause()
-			batter.hide()
-			batter.run_state = SpriteBatter.RunState[_play.states[PlayData.BATTER]]
-		if relay:
-			await get_tree().create_timer(plan.cover.catch_frame_ms.y / 1000.0).timeout
-			_send(_next_throw)
-			return
-	_defense_done = true
-	defense_finished.emit()
-
-
 func _on_back_button_pressed() -> void:
 	get_tree().change_scene_to_file("res://title.tscn")
 
 
 func _set_run_progress(progress: float) -> void:
-	if _advance and progress >= 1.0 and _run_progress < 1.0:
+	if _advance and progress >= 1.0:
 		batter.face_left(true)
 	_run_progress = progress
 	var start := field_transform * batter_feet
@@ -506,6 +618,8 @@ func _update_layout() -> void:
 	if _active != null and _active.data.first_play != FirstPlay.CARRY:
 		_set_throw_path(_active)
 	ball.set_path_points(hand, contact, field_transform, glove_offset)
+	if _playing or (result.visible and _elapsed_s > 0.0):
+		_sample_frame()
 	queue_redraw()
 
 

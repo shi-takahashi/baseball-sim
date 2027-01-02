@@ -38,7 +38,7 @@ func _menu(game: Game) -> Dictionary:
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 4 or args[0] not in ["capture", "compare", "check-diff", "check-input"]:
+	if args.size() != 4 or args[0] not in ["capture", "compare", "check-replay", "check-playback", "check-diff", "check-input"]:
 		return _fail("Use bash tests/regression.sh")
 	if change_scene_to_file(SCENE) != OK:
 		return _fail(SCENE)
@@ -55,6 +55,14 @@ func _run() -> void:
 		print("PASS check-input 55/55")
 		quit()
 		return
+	if args[0] == "check-playback":
+		var checks := preload("res://tests/playback_checks.gd").new()
+		await checks.run(game, ids, JSON.parse_string(FileAccess.get_file_as_string(BASELINE)), int(args[2]))
+		if checks.errors:
+			return _fail("\n".join(checks.errors))
+		print("PASS check-playback 55/55 at ", args[2], " FPS")
+		quit()
+		return
 	var snapshot := Snapshot.new(game)
 	var data := {
 		"schema": 1, "source_revision": args[1],
@@ -64,6 +72,7 @@ func _run() -> void:
 			"origin": "contact_reached"},
 		"settings": snapshot.settings(), "cases": {},
 	}
+	var timings := {}
 	for id in ids:
 		var index: int = ids[id]
 		game.shot_select.select(index)
@@ -77,6 +86,7 @@ func _run() -> void:
 		if not game.result.visible or snapshot.impact_frame < 0 or not snapshot.observed.has("ball_stop"):
 			return _fail("%s プレー未完了" % id)
 		data.cases[id] = snapshot.finish(input)
+		timings[id] = _expected_frames(game._play, int(args[2]))
 		while game.pitch_button.disabled and Engine.get_process_frames() < deadline:
 			await process_frame
 		if game.pitch_button.disabled or game.shot_select.disabled or game.result.visible:
@@ -95,6 +105,12 @@ func _run() -> void:
 	# 取得元は来歴として保存し、移行後のHEADとの一致は要求しない。
 	expected.erase("source_revision")
 	data.erase("source_revision")
+	if args[0] in ["check-diff", "check-replay"]:
+		# 旧観測値との厳密比較は compare に残し、ここでは計算時刻から独立に照合する。
+		for id in ids:
+			comparison.compare(id + ".frames", timings[id], data.cases[id].observed_frames)
+			expected.cases[id].erase("observed_frames")
+			data.cases[id].erase("observed_frames")
 	comparison.compare("", expected, data)
 	if comparison.differences:
 		for message in comparison.differences:
@@ -109,3 +125,33 @@ func _run() -> void:
 		print("Injected difference: ", comparison.differences[0])
 	print("PASS ", args[0], " 55/55")
 	quit()
+
+
+# 標準素材での余韻は空中捕球320ms、送球と一塁受球400ms。
+func _expected_frames(play: Game.PlayData, fps: int) -> Dictionary:
+	var flight := play.field.flight
+	var show_at := play.end_s
+	var frames := {"throws": [], "covers": {}, "ball_stop": _frame(flight.duration, fps)}
+	if flight.caught_in_air:
+		show_at = maxf(show_at, flight.duration + 0.32)
+	for plan in [play.defense.selected, play.defense.relay]:
+		if plan != null and plan.cover_time <= play.end_s and plan.first_play != Game.FirstPlay.CARRY:
+			frames.covers[str(plan.receiver)] = _frame(plan.cover_time, fps)
+	for action in play.actions:
+		frames.throws.append({"release": _frame(action.release, fps), "arrival": _frame(action.eta, fps)})
+		show_at = maxf(show_at, action.release + 0.4)
+		if action.base == 1:
+			show_at = maxf(show_at, action.eta + 0.4)
+	var running := play.defense.running
+	if running.batter_first_s <= play.stop_times.Batter:
+		frames.batter_first = _frame(running.batter_first_s, fps)
+	if running.batter.destination == 2 and running.batter.arrival_s <= play.stop_times.Batter:
+		frames.batter_second = _frame(running.batter.arrival_s, fps)
+	if play.states.get("BaseRunner") in ["SAFE", "SCORED"]:
+		frames.lead_settled = _frame(running.lead.arrival_s, fps)
+	frames.result_shown = _frame(show_at, fps)
+	return frames
+
+
+func _frame(t: float, fps: int) -> int:
+	return ceili(t * fps - 0.00000001)
