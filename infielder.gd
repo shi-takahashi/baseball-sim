@@ -1,7 +1,5 @@
 extends AnimatedSprite2D
 
-signal throw_released
-
 const DefensePlan = preload("res://defense_plan.gd")
 const FEET := Vector2(195, 401)
 const STANDING_HEIGHT := 370.0
@@ -32,8 +30,6 @@ var catch_position: Vector2
 var _travel: float
 var _progress := 0.0
 var plan: DefensePlan.Move
-var _carry_target: Vector2
-var _carry_progress := 0.0
 
 
 func _ready() -> void:
@@ -98,7 +94,6 @@ func reset_stance() -> void:
 	animation = &"default"
 	has_ball = false
 	plan = null
-	_carry_progress = 0.0
 	_face_left(starting_position.x > 0.0)
 	_progress = 0.0
 	position = _start
@@ -124,41 +119,6 @@ func approach(elapsed: float, duration: float) -> void:
 		frame = 1 if ms < times.x else (2 if ms < times.x + times.y else 3)
 
 
-func catch_ball() -> void:
-	_progress = 1.0
-	position = catch_position
-	has_ball = true
-	set_frame_and_progress(6 if plan.caught_in_air else 5, 0.0)
-	play()
-
-
-func throw_ball(left := false) -> void:
-	_face_left(left)
-	play(&"throw")
-
-
-func set_carry_target(target: Vector2) -> void:
-	_carry_target = target
-	if _carry_progress > 0.0:
-		_move_with_ball(_carry_progress)
-
-
-func _move_with_ball(progress: float) -> void:
-	_carry_progress = progress
-	position = catch_position.lerp(_carry_target, progress)
-
-
-func carry_to_base(seconds: float) -> void:
-	_face_left(_carry_target.x < position.x)
-	play(&"carry")
-	var run := create_tween()
-	run.tween_method(_move_with_ball, 0.0, 1.0, seconds)
-	await run.finished
-	stop()
-	animation = &"default"
-	frame = 7
-
-
 func receive_offset(from_left: bool) -> Vector2:
 	var point := (Vector2(262, 267) - FEET) * scale
 	return Vector2(-point.x if from_left else point.x, point.y)
@@ -171,19 +131,3 @@ func face_return(from_left: bool) -> void:
 func receive_return() -> void:
 	has_ball = true
 	frame = 6
-
-
-func cover_base(seconds: float) -> void:
-	_face_left(catch_position.x < _start.x)
-	play(&"carry")
-	var run := create_tween()
-	run.tween_method(_move_to_cover, 0.0, 1.0, seconds)
-	await run.finished
-	stop()
-	animation = &"default"
-	frame = 0
-
-
-func _move_to_cover(progress: float) -> void:
-	_progress = progress
-	position = _start.lerp(catch_position, progress)

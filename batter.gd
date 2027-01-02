@@ -55,11 +55,6 @@ func follow_pitch(progress: float) -> void:
 		elapsed -= FRAME_MS[i]
 
 
-func impact() -> void:
-	set_frame_and_progress(IMPACT_FRAME, 0.0)
-	play()
-
-
 func swing_remaining_seconds() -> float:
 	var ms := 0
 	for i in range(IMPACT_FRAME, FRAME_MS.size()):
@@ -70,12 +65,6 @@ func swing_remaining_seconds() -> float:
 func face_left(left: bool) -> void:
 	flip_h = left
 	offset.x = RUN_FEET.x - sprite_frames.get_frame_texture(&"run", 0).get_width() if left else -RUN_FEET.x
-
-
-func start_running() -> void:
-	sprite_frames.set_animation_speed(&"run", 1000.0 / run_frame_ms)
-	offset = -RUN_FEET
-	play(&"run")
 
 
 func reset_stance() -> void:

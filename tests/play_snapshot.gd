@@ -14,14 +14,9 @@ var covers: Array
 
 func _init(game: MatchScene) -> void:
 	scene = game
-	scene.ball.contact_reached.connect(_impact)
-	scene.ball.batted_ball_stopped.connect(_stop)
-	scene.ball.throw_arrived.connect(_arrive)
+	scene.event_played.connect(_observe)
 	scene.frame_sampled.connect(sample)
 	scene.result.visibility_changed.connect(_result)
-	scene.lead.settled.connect(_settled)
-	for player in scene.fielders:
-		player.throw_released.connect(_release)
 
 
 static func xy(point: Vector2) -> Array:
@@ -87,15 +82,29 @@ func _impact() -> void:
 		var receiver: String = str(plan.cover.name if plan.cover != null else scene._receiver.name)
 		covers.append({"base": plan.data.base, "receiver": receiver,
 				"target": xy(plan.data.target), "eta_s": plan.data.cover_time})
-		plan.cover_ready.connect(_covered.bind(receiver), CONNECT_ONE_SHOT)
 
 
-func _covered(receiver: String) -> void:
-	observed.covers[receiver] = _frame()
-
-
-func _stop() -> void:
-	observed.ball_stop = _frame()
+func _observe(event: Dictionary) -> void:
+	match event.kind:
+		"impact":
+			_impact()
+		"covered":
+			observed.covers[event.actor] = _frame()
+		"catch", "pickup":
+			observed.ball_stop = _frame()
+		"ball_stop":
+			if not scene.ball.flight.caught:
+				observed.ball_stop = _frame()
+		"release":
+			_release()
+		"receive":
+			observed.throws.back()["arrival"] = _frame()
+		"touch":
+			if event.actor == "FirstFielder":
+				observed.carry = _frame()
+		"safe", "score":
+			if event.actor == "BaseRunner":
+				observed.lead_settled = _frame()
 
 
 func _release() -> void:
@@ -110,14 +119,6 @@ func _release() -> void:
 	observed.throws.append({"release": _frame()})
 
 
-func _arrive() -> void:
-	observed.throws.back()["arrival"] = _frame()
-
-
-func _settled() -> void:
-	observed.lead_settled = _frame()
-
-
 func _result() -> void:
 	if scene.result.visible:
 		observed.result_shown = _frame()
@@ -126,9 +127,6 @@ func _result() -> void:
 func sample() -> void:
 	if impact_frame < 0:
 		return
-	if scene._throw != null and scene._throw.data.first_play == MatchScene.FirstPlay.CARRY:
-		if scene._throw.covered and not observed.has("carry"):
-			observed.carry = _frame()
 	if scene._run_progress >= 1.0 and not observed.has("batter_first"):
 		observed.batter_first = _frame()
 	if scene._run_progress >= 2.0 and not observed.has("batter_second"):

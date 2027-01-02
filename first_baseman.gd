@@ -48,17 +48,6 @@ func set_layout(field: Transform2D, first: Vector2) -> void:
 	position = _start.lerp(cover_position, _progress)
 
 
-func cover_base(seconds: float) -> void:
-	offset = STANCE_FEET - FOOT - MOVE_FEET
-	play(&"cover")
-	var run := create_tween()
-	run.tween_method(_move_to_base, 0.0, 1.0, seconds)
-	await run.finished
-	stop()
-	animation = &"default"
-	offset = -FOOT
-
-
 func _move_to_base(progress: float) -> void:
 	_progress = progress
 	position = _start.lerp(cover_position, progress)
@@ -67,12 +56,6 @@ func _move_to_base(progress: float) -> void:
 func follow_throw(progress: float) -> void:
 	var times := catch_frame_ms.max(Vector4i.ONE)
 	frame = 0 if progress * (times.x + times.y) < times.x else 1
-
-
-func catch_ball() -> void:
-	has_ball = true
-	set_frame_and_progress(2, 0.0)
-	play()
 
 
 func reset_stance() -> void:

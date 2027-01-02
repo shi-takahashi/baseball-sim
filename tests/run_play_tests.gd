@@ -38,7 +38,7 @@ func _menu(game: Game) -> Dictionary:
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 4 or args[0] not in ["capture", "compare", "check-replay", "check-playback", "check-diff", "check-input"]:
+	if args.size() != 4 or args[0] not in ["capture", "check-legacy", "check-replay", "check-playback", "check-diff", "check-input"]:
 		return _fail("Use bash tests/regression.sh")
 	if change_scene_to_file(SCENE) != OK:
 		return _fail(SCENE)
@@ -82,7 +82,6 @@ func _run() -> void:
 		var deadline := Engine.get_process_frames() + 1800
 		while not game.result.visible and Engine.get_process_frames() < deadline:
 			await process_frame
-			snapshot.sample()
 		if not game.result.visible or snapshot.impact_frame < 0 or not snapshot.observed.has("ball_stop"):
 			return _fail("%s プレー未完了" % id)
 		data.cases[id] = snapshot.finish(input)
@@ -105,26 +104,39 @@ func _run() -> void:
 	# 取得元は来歴として保存し、移行後のHEADとの一致は要求しない。
 	expected.erase("source_revision")
 	data.erase("source_revision")
-	if args[0] in ["check-diff", "check-replay"]:
-		# 旧観測値との厳密比較は compare に残し、ここでは計算時刻から独立に照合する。
-		for id in ids:
-			comparison.compare(id + ".frames", timings[id], data.cases[id].observed_frames)
-			expected.cases[id].erase("observed_frames")
-			data.cases[id].erase("observed_frames")
-	comparison.compare("", expected, data)
+	_compare(expected, data, timings, args[0] == "check-legacy")
 	if comparison.differences:
 		for message in comparison.differences:
 			printerr(message)
 		quit(1)
 		return
 	if args[0] == "check-diff":
-		expected.cases.S001.result.outs += 1
-		comparison.compare("", expected, data)
-		if comparison.differences.size() != 1 or not comparison.differences[0].begins_with("cases.S001.result.outs "):
+		# 正常な比較と同じ経路で、計算・結果・表示の各異常を検出する。
+		var row: Dictionary = data.cases.S001
+		row.calculated.ball_end_s += 0.001
+		row.result.outs += 1
+		row.observed_frames.ball_stop += 1
+		_compare(expected, data, timings, false)
+		var paths := ["cases.S001.calculated.ball_end_s", "cases.S001.result.outs",
+				"S001.frames.ball_stop"]
+		for difference in comparison.differences:
+			print("Injected difference: ", difference)
+			paths.erase(difference.get_slice(" ", 0))
+		if comparison.differences.size() != 3 or not paths.is_empty():
 			return _fail("意図した差分を検出できません")
-		print("Injected difference: ", comparison.differences[0])
 	print("PASS ", args[0], " 55/55")
 	quit()
+
+
+func _compare(expected: Dictionary, actual: Dictionary, timings: Dictionary, legacy: bool) -> void:
+	if not legacy:
+		expected = expected.duplicate(true)
+		actual = actual.duplicate(true)
+		for id in timings:
+			comparison.compare(id + ".frames", timings[id], actual.cases[id].observed_frames)
+			expected.cases[id].erase("observed_frames")
+			actual.cases[id].erase("observed_frames")
+	comparison.compare("", expected, actual)
 
 
 # 標準素材での余韻は空中捕球320ms、送球と一塁受球400ms。

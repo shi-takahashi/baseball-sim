@@ -1,10 +1,12 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-mode=${1:-compare}
+mode=${1:-check-replay}
 script=res://tests/run_play_tests.gd
 case "$mode" in
-  compare|check-diff|check-replay|check-playback|check-input) revision=unused ;;
+  compare|check-legacy) mode=check-legacy; revision=unused ;;
+  benchmark) revision=unused; script=res://tests/benchmark.gd ;;
+  check-diff|check-replay|check-playback|check-input) revision=unused ;;
   check-play) revision=unused; script=res://tests/play_checks.gd ;;
   check-defense) revision=unused; script=res://tests/defense_checks.gd ;;
   check-running) revision=unused; script=res://tests/running_checks.gd ;;
@@ -16,7 +18,7 @@ case "$mode" in
       exit 2
     fi
     ;;
-  *) echo "usage: bash tests/regression.sh [compare|capture|check-replay|check-playback|check-diff|check-input|check-fielding|check-running|check-defense|check-play]" >&2; exit 2 ;;
+  *) echo "usage: bash tests/regression.sh [check-legacy|benchmark|capture|check-replay|check-playback|check-diff|check-input|check-fielding|check-running|check-defense|check-play]" >&2; exit 2 ;;
 esac
 
 # Godotはスクリプトエラーでも終了コード0を返す場合がある。

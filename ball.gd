@@ -4,10 +4,6 @@ const BattedBall = preload("res://batted_ball.gd")
 
 signal advanced(progress: float)
 signal contact_reached
-signal batted_ball_advanced(elapsed: float, duration: float)
-signal batted_ball_stopped
-signal throw_advanced(progress: float)
-signal throw_arrived
 
 enum Phase { PITCH, BATTED, THROW }
 
@@ -33,7 +29,6 @@ var _field: Transform2D
 var _phase := Phase.PITCH
 var _release: Vector2
 var _glove: Vector2
-var _throw_seconds: float
 var _throw_heights: Vector2
 var flight: BattedBall
 var _glove_offset: Vector2
@@ -125,8 +120,7 @@ func _bounce_height_at(t: float, count: int) -> float:
 
 
 func set_throw_path(hand: Vector2, glove: Vector2,
-		from_y: float, to_y: float, seconds: float) -> void:
-	_throw_seconds = maxf(seconds, 0.001)
+		from_y: float, to_y: float) -> void:
 	_release = hand
 	_glove = glove
 	_throw_heights = Vector2(from_y - hand.y, to_y - glove.y)

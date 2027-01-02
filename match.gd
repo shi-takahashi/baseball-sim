@@ -28,10 +28,7 @@ const PitchBall = preload("res://ball.gd")
 
 # シグナル、表示ノード、再生中の完了状態は計算結果に書き込まない。
 class ThrowPlayback:
-	signal cover_ready
-
 	var data: DefensePlan.Throw
-	var covered := false
 	var sender: Infielder
 	var cover: Infielder
 
@@ -351,31 +348,18 @@ func _apply_event(e: Dictionary) -> void:
 	match e.kind:
 		"impact":
 			_set_roles()
-		"covered":
-			var plan := _throw if _throw.data.base == e.base else _next_throw
-			plan.covered = true
-			plan.cover_ready.emit()
 		"catch", "pickup":
 			_catcher.has_ball = true
 			ball.hide()
-			ball.batted_ball_stopped.emit()
-		"ball_stop":
-			if not ball.flight.caught:
-				ball.batted_ball_stopped.emit()
 		"release":
 			_active = _throw if _throw.data.base == e.base else _next_throw
 			_active.sender.has_ball = false
-			_active.sender.throw_released.emit()
 		"receive":
 			ball.hide()
 			if _active.cover != null:
 				_active.cover.receive_return()
 			else:
 				_receiver.has_ball = true
-			ball.throw_arrived.emit()
-		"touch":
-			if e.actor == "FirstFielder":
-				_throw.covered = true
 		"out":
 			_outs += 1
 			if e.actor == PlayData.LEAD:
@@ -385,9 +369,6 @@ func _apply_event(e: Dictionary) -> void:
 		"stop", "safe", "score":
 			var runner: SpriteBatter = lead if e.actor == PlayData.LEAD else batter
 			runner.run_state = SpriteBatter.RunState[_play.states[e.actor]]
-			if runner == lead and e.kind != "stop":
-				lead.motion_finished = true
-				lead.settled.emit()
 			if _outs == 3:
 				lead.hide()
 				if e.kind == "stop" and runner.run_state != SpriteBatter.RunState.OUT:
@@ -608,7 +589,6 @@ func _update_layout() -> void:
 		fielder.set_layout(field_transform, _throw.data.target if covering else Vector2.ZERO)
 	plate_cover.set_layout(field_transform, _throw.data.target if _throw != null and _throw.data.base == 4 else Vector2.ZERO)
 	first_baseman.set_layout(field_transform, FIRST_BASE)
-	first_fielder.set_carry_target(first_baseman.cover_position)
 	pitcher_cover.starting_position = Vector2.UP * MOUND_DISTANCE
 	pitcher_cover.cover_offset = first_baseman.cover_offset
 	pitcher_cover.set_layout(field_transform, FIRST_BASE)
@@ -633,7 +613,7 @@ func _set_throw_path(plan: ThrowPlayback) -> void:
 		glove = foot + plan.cover.receive_offset(feet.x < foot.x)
 	if foot.x < feet.x:
 		hand_delta.x *= -1.0
-	ball.set_throw_path(feet + hand_delta, glove, feet.y, foot.y, plan.data.travel)
+	ball.set_throw_path(feet + hand_delta, glove, feet.y, foot.y)
 
 
 func _draw() -> void:
