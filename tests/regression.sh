@@ -5,6 +5,7 @@ mode=${1:-compare}
 script=res://tests/run_play_tests.gd
 case "$mode" in
   compare|check-diff|check-input) revision=unused ;;
+  check-defense) revision=unused; script=res://tests/defense_checks.gd ;;
   check-running) revision=unused; script=res://tests/running_checks.gd ;;
   check-fielding) revision=unused; script=res://tests/fielding_checks.gd ;;
   capture)
@@ -14,7 +15,7 @@ case "$mode" in
       exit 2
     fi
     ;;
-  *) echo "usage: bash tests/regression.sh [compare|capture|check-diff|check-input|check-fielding|check-running]" >&2; exit 2 ;;
+  *) echo "usage: bash tests/regression.sh [compare|capture|check-diff|check-input|check-fielding|check-running|check-defense]" >&2; exit 2 ;;
 esac
 
 # Godotはスクリプトエラーでも終了コード0を返す場合がある。

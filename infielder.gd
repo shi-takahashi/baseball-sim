@@ -2,7 +2,7 @@ extends AnimatedSprite2D
 
 signal throw_released
 
-const BattedBall = preload("res://batted_ball.gd")
+const DefensePlan = preload("res://defense_plan.gd")
 const FEET := Vector2(195, 401)
 const STANDING_HEIGHT := 370.0
 
@@ -31,7 +31,7 @@ var _start: Vector2
 var catch_position: Vector2
 var _travel: float
 var _progress := 0.0
-var plan: BattedBall
+var plan: DefensePlan.Move
 var _carry_target: Vector2
 var _carry_progress := 0.0
 

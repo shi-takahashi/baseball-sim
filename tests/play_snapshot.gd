@@ -81,11 +81,11 @@ func _impact() -> void:
 				"target": xy(player.plan.fielder_target), "travel_s": player.plan.move_duration,
 			}
 	for plan in [scene._throw, scene._next_throw]:
-		if plan == null or plan.first_play == MatchScene.FirstPlay.CARRY:
+		if plan == null or plan.data.first_play == MatchScene.FirstPlay.CARRY:
 			continue
 		var receiver: String = str(plan.cover.name if plan.cover != null else scene._receiver.name)
-		covers.append({"base": plan.base, "receiver": receiver,
-				"target": xy(plan.target), "eta_s": plan.cover_time})
+		covers.append({"base": plan.data.base, "receiver": receiver,
+				"target": xy(plan.data.target), "eta_s": plan.data.cover_time})
 		plan.cover_ready.connect(_covered.bind(receiver), CONNECT_ONE_SHOT)
 
 
@@ -101,10 +101,10 @@ func _release() -> void:
 	# 転送候補が存在しても、実際にリリースされた送球だけを記録する。
 	var plan := scene._active
 	throws.append({
-		"sender": str(plan.sender.name), "base": plan.base,
+		"sender": str(plan.sender.name), "base": plan.data.base,
 		"receiver": str(plan.cover.name if plan.cover != null else scene._receiver.name),
-		"origin": xy(plan.origin), "target": xy(plan.target), "force": plan.force,
-		"travel_s": plan.travel, "eta_s": plan.eta,
+		"origin": xy(plan.data.origin), "target": xy(plan.data.target), "force": plan.data.force,
+		"travel_s": plan.data.travel, "eta_s": plan.data.eta,
 	})
 	observed.throws.append({"release": _frame()})
 
@@ -125,7 +125,7 @@ func _result() -> void:
 func sample() -> void:
 	if impact_frame < 0:
 		return
-	if scene._throw != null and scene._throw.first_play == MatchScene.FirstPlay.CARRY:
+	if scene._throw != null and scene._throw.data.first_play == MatchScene.FirstPlay.CARRY:
 		if scene._throw.covered and not observed.has("carry"):
 			observed.carry = _frame()
 	if scene._run_progress >= 1.0 and not observed.has("batter_first"):
@@ -152,7 +152,7 @@ func finish(input: Dictionary) -> Dictionary:
 	for player in scene.fielders + [scene.first_baseman, scene.pitcher_cover, scene.plate_cover]:
 		if player.has_ball:
 			holders.append(str(player.name))
-	var carry := scene._throw != null and scene._throw.first_play == MatchScene.FirstPlay.CARRY
+	var carry := scene._throw != null and scene._throw.data.first_play == MatchScene.FirstPlay.CARRY
 	return {
 		"input": input,
 		"calculated": {
@@ -161,7 +161,7 @@ func finish(input: Dictionary) -> Dictionary:
 			"ball_end_s": flight.duration, "ball_end": xy(flight.point_at(flight.duration)),
 			"landing_s": flight.landing_time, "natural_stop_s": flight.stop_time,
 			"moves": moves, "covers": covers, "throws": throws,
-			"carry_eta_s": scene._throw.eta if carry else null,
+			"carry_eta_s": scene._throw.data.eta if carry else null,
 		},
 		"result": {
 			"batter": _runner(scene.batter),

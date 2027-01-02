@@ -4,6 +4,7 @@ const Cases = preload("res://tests/play_cases.gd")
 const Inputs = preload("res://tests/baseline_input.gd")
 const PlayInput = preload("res://play_input.gd")
 const Fielding = preload("res://fielding_plan.gd")
+const Defense = preload("res://defense_plan.gd")
 const Running = preload("res://running_plan.gd")
 const Comparison = preload("res://tests/comparison.gd")
 
@@ -89,9 +90,9 @@ func _boundaries(inputs: Dictionary, forecasts: Dictionary) -> void:
 
 func _initialize() -> void:
 	var baseline: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/baseline.json"))
-	var forecasts: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/throw_forecasts.json"))
+	var forecasts := {}
 	var ids := Cases.TEST_SHOTS.keys() + Cases.RUNNER_TESTS.keys()
-	if ids.size() != 55 or baseline.cases.size() != 55 or forecasts.cases.size() != 55:
+	if ids.size() != 55 or baseline.cases.size() != 55:
 		printerr("Expected 55 cases")
 		quit(2)
 		return
@@ -106,7 +107,9 @@ func _initialize() -> void:
 		var play := Inputs.from_baseline(row.input, baseline.settings)
 		inputs[id] = play
 		var field := Fielding.new(play)
-		var plan := Running.new(play, field, forecasts.cases[id])
+		var defense := Defense.new(play, field)
+		forecasts[id] = defense.forecasts
+		var plan := defense.running
 		retained[id] = plan
 		snapshots[id] = _snapshot(plan)
 		_compare_result(id, plan, row.result, field)
@@ -116,15 +119,15 @@ func _initialize() -> void:
 				returns += 1
 			if plan.lead.destination == 4:
 				scores += 1
-		var repeat := Running.new(play, field, forecasts.cases[id])
+		var repeat := Defense.new(play, field).running
 		checks.compare(id + ".repeat", snapshots[id], _snapshot(repeat))
 		if repeat.batter == plan.batter or (plan.lead != null and plan.lead == repeat.lead):
 			checks.differences.append(id + " shared runner")
-	_boundaries(inputs, forecasts.cases)
+	_boundaries(inputs, forecasts)
 	ids.reverse()
 	for id in ids:
 		var play: PlayInput = inputs[id]
-		var plan := Running.new(play, Fielding.new(play), forecasts.cases[id])
+		var plan := Defense.new(play, Fielding.new(play)).running
 		checks.compare(id + ".reverse", snapshots[id], _snapshot(plan))
 		checks.compare(id + ".retained", snapshots[id], _snapshot(retained[id]))
 	if checks.differences:

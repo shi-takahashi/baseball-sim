@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Defense = preload("res://defense_plan.gd")
 const Plan = preload("res://fielding_plan.gd")
 const Cases = preload("res://tests/play_cases.gd")
 const Inputs = preload("res://tests/baseline_input.gd")
@@ -8,12 +9,12 @@ const Comparison = preload("res://tests/comparison.gd")
 var comparison := Comparison.new()
 
 
-func _snapshot(plan: Plan) -> Dictionary:
+func _snapshot(plan: Plan, plans: Dictionary) -> Dictionary:
 	var flight := plan.flight
 	var point := flight.point_at(flight.duration)
 	var moves := {}
-	for id in plan.moves:
-		var move := plan.moves[id]
+	for id in plans:
+		var move = plans[id]
 		moves[str(id)] = {
 			"target": [move.fielder_target.x, move.fielder_target.y],
 			"travel_s": move.move_duration,
@@ -29,9 +30,6 @@ func _snapshot(plan: Plan) -> Dictionary:
 
 func _check_baseline(id: String, recorded: Dictionary, snapshot: Dictionary) -> void:
 	var actual := snapshot.duplicate(true)
-	# 基準は送球先決定後に記録されるため、最初のカバー担当の追球は解除済み。
-	if not recorded.covers.is_empty():
-		actual.moves.erase(recorded.covers[0].receiver)
 	# 停止より後の捕球は拾球。停止と同時の場合は旧記録から区別できない。
 	if recorded.ball_end_s != recorded.natural_stop_s:
 		comparison.compare(id + ".pickup", recorded.ball_end_s > recorded.natural_stop_s, actual.pickup)
@@ -61,9 +59,9 @@ func _initialize() -> void:
 		inputs[id] = play
 		var plan := Plan.new(play)
 		retained[id] = plan
-		var snapshot := _snapshot(plan)
+		var snapshot := _snapshot(plan, plan.moves)
 		snapshots[id] = snapshot
-		_check_baseline(id, row.calculated, snapshot)
+		_check_baseline(id, row.calculated, _snapshot(plan, Defense.new(play, plan).moves))
 		if not plan.flight.caught:
 			counts.uncaught += 1
 		elif plan.pickup:
@@ -77,7 +75,7 @@ func _initialize() -> void:
 
 		# 同一入力の再計算で軌道と野手別の可変オブジェクトを共有しない。
 		var repeat := Plan.new(play)
-		comparison.compare(id + ".repeat", snapshot, _snapshot(repeat))
+		comparison.compare(id + ".repeat", snapshot, _snapshot(repeat, repeat.moves))
 		if repeat.flight == plan.flight:
 			comparison.differences.append(id + " shared flight")
 		var seen := []
@@ -89,8 +87,9 @@ func _initialize() -> void:
 
 	ids.reverse()
 	for id in ids:
-		comparison.compare(id + ".reverse", snapshots[id], _snapshot(Plan.new(inputs[id])))
-		comparison.compare(id + ".retained", snapshots[id], _snapshot(retained[id]))
+		var reverse := Plan.new(inputs[id])
+		comparison.compare(id + ".reverse", snapshots[id], _snapshot(reverse, reverse.moves))
+		comparison.compare(id + ".retained", snapshots[id], _snapshot(retained[id], retained[id].moves))
 	if comparison.differences:
 		for message in comparison.differences:
 			printerr(message)
