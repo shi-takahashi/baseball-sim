@@ -15,12 +15,14 @@ const LEAD := PlayInput.LEAD
 var _plan: RunningPlan.Runner
 var start_base := 0
 var progress := 0.0
+var motion_finished := false
 var _bases: Array[Vector2]
 var _field: Transform2D
 var _motion: Tween
 
 
 func place(base: int, bases: Array[Vector2]) -> void:
+	motion_finished = false
 	_plan = null
 	start_base = base
 	_bases = bases
@@ -70,7 +72,7 @@ func _run_to(goal: float, from_progress: float) -> void:
 	_motion.tween_method(_move, from_progress, goal, absf(goal - from_progress) * _plan.leg_s)
 	await _motion.finished
 	pause()
-	run_state = RunState.SCORED if destination == 4 else RunState.SAFE
+	motion_finished = true
 	settled.emit()
 
 

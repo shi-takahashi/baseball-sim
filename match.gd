@@ -1,7 +1,10 @@
 extends Control
 
+const PlayLabel = preload("res://play_label.gd")
+
 signal defense_finished
 
+const PlayData = preload("res://play_data.gd")
 const DefensePlan = preload("res://defense_plan.gd")
 const FirstPlay = DefensePlan.FirstPlay
 
@@ -11,7 +14,6 @@ const SpriteBatter = preload("res://batter.gd")
 const Infielder = preload("res://infielder.gd")
 const FirstBaseman = preload("res://first_baseman.gd")
 const RunningPlan = preload("res://running_plan.gd")
-const FieldingPlan = preload("res://fielding_plan.gd")
 const PitchBall = preload("res://ball.gd")
 
 # シグナル、表示ノード、再生中の完了状態は計算結果に書き込まない。
@@ -118,6 +120,7 @@ const RUNNER_TESTS := {
 ## 各テスト開始時のアウト数。プレーごとにリセットする。
 @export_range(0, 2) var starting_outs := 0
 
+var _play: PlayData
 var _outs: int
 var _throw: ThrowPlayback
 var _next_throw: ThrowPlayback
@@ -247,8 +250,9 @@ func _cover(plan: ThrowPlayback) -> void:
 
 
 func _prepare_play(play: PlayInput) -> void:
-	var field := FieldingPlan.new(play)
-	_defense = DefensePlan.new(play, field)
+	_play = PlayData.new(play)
+	var field := _play.field
+	_defense = _play.defense
 	_running = _defense.running
 	first_fielder.starting_position = play.fielders[first_fielder.name].start
 	ball.flight = field.flight
@@ -287,28 +291,24 @@ func _on_pitch_button_pressed() -> void:
 			await ball.batted_ball_stopped
 		if _catcher.is_playing():
 			await _catcher.animation_finished
-		batter.run_state = SpriteBatter.RunState.OUT
-		_outs += 1
 		batter.arrival_seconds = -1.0
-		result.text = "アウト"
 	else:
 		await _finish_grounder()
-	if _outs >= 3:
-		result.text += "・チェンジ"
-		if lead.visible:
-			lead.stop_running(false)
+	# 再生完了を待つだけで、判定は打球発生前に計算済み。
+	_outs = _play.outs
+	batter.run_state = SpriteBatter.RunState[_play.states[PlayData.BATTER]]
+	if _outs >= 3 and lead.visible:
+		lead.stop_running(false)
 	if lead.visible:
-		if batter.run_state == SpriteBatter.RunState.OUT:
+		if _play.out_times.has(PlayData.BATTER):
 			batter.hide()
-		if lead.run_state not in [SpriteBatter.RunState.SAFE, SpriteBatter.RunState.SCORED, SpriteBatter.RunState.OUT]:
+		if not lead.motion_finished and not _play.out_times.has(PlayData.LEAD):
 			await lead.settled
-		var note: String = ["", "", "二塁へ", "三塁へ", "1点"][lead.destination]
-		if lead.destination == lead.start_base:
-			note = "帰塁"
-		if lead.run_state == SpriteBatter.RunState.OUT:
+		if _play.out_times.has(PlayData.LEAD):
 			lead.hide()
-		else:
-			result.text += "・" + note
+	if _running.lead != null:
+		lead.run_state = SpriteBatter.RunState[_play.states[PlayData.LEAD]]
+	result.text = PlayLabel.format_result(_play)
 	result.show()
 	await get_tree().create_timer(2.0).timeout
 	result.hide()
@@ -328,6 +328,7 @@ func _on_pitch_button_pressed() -> void:
 	_active = null
 	plate_cover.reset_stance()
 	_run = null
+	_play = null
 	_defense = null
 	_running = null
 	_advance = false
@@ -359,26 +360,14 @@ func _finish_grounder() -> void:
 		await defense_finished
 	if _run.is_running():
 		await _run.finished
-	if batter.run_state == SpriteBatter.RunState.RUNNING and _outs < 3:
-		batter.run_state = SpriteBatter.RunState.SAFE
 	if pitcher.is_playing():
 		await pitcher.animation_finished
 	if _throw == null:
-		result.text = "落下" if ball.flight.landing_time > 0.0 else "内野を抜けた"
 		return
 	if _receiver.is_playing():
 		await _receiver.animation_finished
 	if _active.sender.is_playing():
 		await _active.sender.animation_finished
-	if lead.run_state == SpriteBatter.RunState.OUT:
-		if batter.run_state == SpriteBatter.RunState.OUT:
-			result.text = "併殺"
-		else:
-			result.text = "二塁アウト" if _outs == 3 else "二塁アウト・打者セーフ"
-	elif _throw.data.base == 1:
-		result.text = "アウト" if batter.run_state == SpriteBatter.RunState.OUT else "セーフ"
-	else:
-		result.text = "二塁打" if _advance else "単打"
 
 
 func _on_batted_ball_stopped() -> void:
@@ -404,7 +393,7 @@ func _on_batted_ball_stopped() -> void:
 	if _throw.data.first_play == FirstPlay.CARRY:
 		await first_fielder.carry_to_base(_throw.data.travel)
 		_throw.covered = true
-		_resolve_play(_throw)
+		_show_resolution(_throw)
 	else:
 		_send(_throw)
 
@@ -430,29 +419,23 @@ func _on_throw_arrived() -> void:
 		_active.cover.receive_return()
 	else:
 		_receiver.catch_ball()
-	_resolve_play(_active)
+	_show_resolution(_active)
 
 
-func _resolve_play(plan: ThrowPlayback) -> void:
-	var runner := batter if plan.data.base == 1 else lead
-	if plan.covered and plan.data.beats_force(runner.arrival_seconds):
-		_outs += 1
-		if runner == lead:
+func _show_resolution(plan: ThrowPlayback) -> void:
+	var id := PlayData.BATTER if plan.data.base == 1 else PlayData.LEAD
+	if _play.out_times.has(id):
+		if id == PlayData.LEAD:
 			lead.stop_running(true)
-		if _outs >= 3 and lead.visible:
+		var relay := plan == _throw and _play.actions.size() == 2
+		if not relay and _play.outs == 3 and lead.visible:
 			lead.stop_running(false)
-		if runner == batter or _outs >= 3:
+		if id == PlayData.BATTER or (not relay and _play.outs == 3):
 			_run.kill()
 			batter.pause()
 			batter.hide()
-			if runner == batter:
-				batter.run_state = SpriteBatter.RunState.OUT
-			else:
-				batter.run_state = SpriteBatter.RunState.WAITING
-		# 最初の捕球者ではなく、今ボールを持つ選手が次の送球者になる。
-		if (plan == _throw and _next_throw != null and _outs < 3
-				and _defense.send_relay):
-			# ここは再生上の待機。転送の到達予測には parameters.transfer を使う。
+			batter.run_state = SpriteBatter.RunState[_play.states[PlayData.BATTER]]
+		if relay:
 			await get_tree().create_timer(plan.cover.catch_frame_ms.y / 1000.0).timeout
 			_send(_next_throw)
 			return
